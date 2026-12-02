@@ -1,0 +1,4 @@
+Some considerations when port to ARM cpu:
+1. Disable boundary alignment of ARM, since there are many unaligned codes
+   in x86 version. Disable in control register of ARM when boot;
+2. 

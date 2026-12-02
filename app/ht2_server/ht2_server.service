@@ -1,0 +1,52 @@
+# systemd unit for the HT2 tunnel server.
+#
+# Why the service stops when you log out:
+#   Running it in an SSH shell makes it a child of the login session, and
+#   the shell sends SIGHUP to its jobs on logout. A systemd service is not
+#   tied to any login session, so it keeps running (and can auto-start at
+#   boot and restart on failure).
+#
+# Install (edit the two ExecStart paths to match your deployment):
+#   sudo mkdir -p /opt/ht2_server
+#   sudo cp ht2_server /opt/ht2_server/
+#   sudo cp <your-key-file> /opt/ht2_server/psk.key
+#   sudo cp ht2_server.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now ht2_server
+#   sudo systemctl status ht2_server
+#   journalctl -u ht2_server -f          # live logs (the printf output)
+#
+# Stop / disable:
+#   sudo systemctl stop ht2_server
+#   sudo systemctl disable ht2_server
+
+[Unit]
+Description=HT2 tunnel server (multi-client)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ht2_server
+
+# --- adjust these two paths if your deployment differs ---
+ExecStart=/opt/ht2_server/ht2_server /opt/ht2_server/psk.key
+# ---------------------------------------------------------
+
+# ifconfig / iptables / ip / sysctl must be reachable via PATH.
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Needs root: /dev/net/tun, `ip route`, `iptables`.
+User=root
+
+# Restart automatically if it crashes (a clean stop by systemd will not
+# trigger a restart).
+Restart=on-failure
+RestartSec=3
+
+# Let the SIGTERM handler remove the iptables/route rules on stop.
+KillSignal=SIGTERM
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

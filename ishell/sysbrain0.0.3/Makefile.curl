@@ -1,0 +1,95 @@
+# Makefile.curl — 编译 libcurl for HelloX
+# 包含到主 Makefile 中，或独立运行
+#
+# 用法: make -f Makefile.curl
+
+CC = clang
+CFLAGS = -m32 -ffreestanding -nostdlib -nostdinc -fno-builtin \
+         -fno-stack-protector -fno-pic -fno-pie \
+         -D__GNUC__=4 -D__i386__ -D_POSIX_ -DWOLFSSL_USER_SETTINGS \
+         -DBUILDING_LIBCURL -DUSE_WOLFSSL -D__helloX__ -DHAVE_CONFIG_H
+
+# Include paths
+INCS = -I. \
+       -I./sys \
+       -I./ptmalloc \
+       -I./cJSON \
+       -I./sockets \
+       -I./regexp \
+       -I./wildcard \
+       -I./gnutls \
+       -I./wolfssl \
+       -I./libcurl/include \
+       -I./libcurl/lib
+
+CURL_LIB = libcurl/lib
+CURL_OBJS_DIR = build_libcurl
+CURL_OBJS := $(patsubst $(CURL_LIB)/%.c,$(CURL_OBJS_DIR)/%.o,$(wildcard $(CURL_LIB)/*.c))
+
+# .=━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# libcurl 核心通用工具
+# .=━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SRCS_CORE = \
+    $(CURL_LIB)/mprintf.c \
+    $(CURL_LIB)/strcase.c \
+    $(CURL_LIB)/strdup.c \
+    $(CURL_LIB)/strtok.c \
+    $(CURL_LIB)/strerror.c \
+    $(CURL_LIB)/strtoofft.c \
+    $(CURL_LIB)/strparse.c \
+    $(CURL_LIB)/timediff.c \
+    $(CURL_LIB)/timeval.c \
+    $(CURL_LIB)/warnless.c \
+    $(CURL_LIB)/hash.c \
+    $(CURL_LIB)/llist.c \
+    $(CURL_LIB)/slist.c \
+    $(CURL_LIB)/dynbuf.c \
+    $(CURL_LIB)/dynhds.c \
+    $(CURL_LIB)/bufq.c \
+    $(CURL_LIB)/bufref.c \
+    $(CURL_LIB)/select.c \
+    $(CURL_LIB)/nonblock.c \
+    $(CURL_LIB)/conncache.c \
+    $(CURL_LIB)/headers.c \
+    $(CURL_LIB)/curl_trc.c \
+    $(CURL_LIB)/curl_get_line.c \
+    $(CURL_LIB)/curl_memrchr.c \
+    $(CURL_LIB)/curl_gethostname.c \
+    $(CURL_LIB)/curl_endian.c \
+    $(CURL_LIB)/curl_sha512_256.c \
+    $(CURL_LIB)/rand.c \
+    $(CURL_LIB)/curl_range.c \
+    $(CURL_LIB)/curl_threads.c \
+    $(CURL_LIB)/base64.c \
+    $(CURL_LIB)/curl_ctype.c
+
+# .=━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# libcurl 核心引擎
+# .=━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SRCS_ENGINE = \
+    $(CURL_LIB)/url.c \
+    $(CURL_LIB)/easy.c \
+    $(CURL_LIB)/multi.c \
+    $(CURL_LIB)/transfer.c \
+    $(CURL_LIB)/sendf.c \
+    $(CURL_LIB)/setopt.c \
+    $(CURL_LIB)/getinfo.c \
+    $(CURL_LIB)/version.c
+
+SRCS = $(SRCS_CORE) $(SRCS_ENGINE)
+
+OBJS = $(SRCS:.c=.o)
+
+all: check_build_dir $(OBJS)
+
+check_build_dir:
+	@mkdir -p $(CURL_OBJS_DIR)
+
+$(CURL_LIB)/%.o: $(CURL_LIB)/%.c
+	$(CC) $(CFLAGS) $(INCS) -c $< -o $@
+
+clean:
+	rm -f $(CURL_LIB)/*.o
+	rm -rf $(CURL_OBJS_DIR)
+
+.PHONY: all clean check_build_dir

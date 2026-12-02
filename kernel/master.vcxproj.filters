@@ -1,0 +1,1631 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{3c62db59-1473-4600-bbca-7098d36132b2}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="Source Files\drivers">
+      <UniqueIdentifier>{ed0aa9f6-864b-42b6-900d-949394962601}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\lib">
+      <UniqueIdentifier>{7a259e89-527e-4072-b29b-60aaeb1d95cc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\arch">
+      <UniqueIdentifier>{31322fc7-009f-4f73-8181-474a3f27f813}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\fs">
+      <UniqueIdentifier>{596b7cd8-3669-4db3-b48a-003626923a87}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\shell">
+      <UniqueIdentifier>{aa171edc-07ea-4bcb-8a76-2ccc3e8160a0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\osentry">
+      <UniqueIdentifier>{1ce50db2-8163-4f93-a138-53819420cac5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\kernel">
+      <UniqueIdentifier>{2ab20da3-fb06-4503-964c-7ae0e770da37}</UniqueIdentifier>
+      <Extensions>.cpp</Extensions>
+    </Filter>
+    <Filter Include="Source Files\network">
+      <UniqueIdentifier>{75a7017c-537e-49b1-b808-4bc8c3deaaec}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{915b8425-b910-40ba-aced-7f47a9618512}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl</Extensions>
+    </Filter>
+    <Filter Include="Header Files\include">
+      <UniqueIdentifier>{e5445e33-24fc-4e2a-b4e5-defd65703ce8}</UniqueIdentifier>
+      <Extensions>.h</Extensions>
+    </Filter>
+    <Filter Include="Header Files\drv_hdr">
+      <UniqueIdentifier>{d5276c28-085a-448b-bba1-94372e3f5298}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\arch_hdr">
+      <UniqueIdentifier>{33b63946-c624-4cf6-9673-b67db5b08c3f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\kt_hdr">
+      <UniqueIdentifier>{4aaa7206-2dc6-40d1-87d0-06a36fc61738}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\fs_hdr">
+      <UniqueIdentifier>{5ff2f284-fd78-45b7-b739-739a6b262fa0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\lib_hdr">
+      <UniqueIdentifier>{29e95421-1ea1-44f5-9f10-8cf786dae687}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\shell_hdr">
+      <UniqueIdentifier>{6deae5da-9474-4b9a-b092-7a0a694ae8fe}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\config">
+      <UniqueIdentifier>{7b4d4319-ff66-4f08-aae8-99160a6344a5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{9d761576-26cf-4ef6-b103-ced7e0f1229c}</UniqueIdentifier>
+      <Extensions>ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe</Extensions>
+    </Filter>
+    <Filter Include="Source Files\kthread">
+      <UniqueIdentifier>{c23b14ee-55b9-4861-9d6c-61f9897b5be2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\lib\sys">
+      <UniqueIdentifier>{9ae9ad86-fd74-45f5-952d-505cf8f4c52b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\net_hdr">
+      <UniqueIdentifier>{a890e948-fd9d-4f30-bbb4-02baa24bacf6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\syscall">
+      <UniqueIdentifier>{e736a1b5-dcfa-4982-b45d-bae346dad8c2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\syscal_hdr">
+      <UniqueIdentifier>{d72ec52d-18dc-4466-a6d4-00b287ffea25}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\appldr">
+      <UniqueIdentifier>{28af8e30-bdd5-4a37-a179-3215341883a5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\usb_hdr">
+      <UniqueIdentifier>{cb733ba1-12a4-4080-b1e3-541f7679fe01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\usb">
+      <UniqueIdentifier>{7a6869ef-f128-4f8b-ba8d-6c3421ea7ebb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\netcore">
+      <UniqueIdentifier>{abf6bfdf-a7e9-49f6-ae5c-3838fb037de9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\netcore">
+      <UniqueIdentifier>{0c11a301-4ccd-4386-ad07-9d8fcdec5564}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\ssh">
+      <UniqueIdentifier>{76571756-28f6-4808-afef-89292e44bcbf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\ssh_hdr">
+      <UniqueIdentifier>{a01f237b-e208-4386-a975-f297694910fe}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="drivers\x86\com.c">
+      <Filter>Source Files\drivers</Filter>
+    </ClCompile>
+    <ClCompile Include="drivers\x86\IDEBASE.C">
+      <Filter>Source Files\drivers</Filter>
+    </ClCompile>
+    <ClCompile Include="drivers\x86\IDEHD.C">
+      <Filter>Source Files\drivers</Filter>
+    </ClCompile>
+    <ClCompile Include="drivers\x86\KEYBRD.C">
+      <Filter>Source Files\drivers</Filter>
+    </ClCompile>
+    <ClCompile Include="drivers\x86\MOUSE.C">
+      <Filter>Source Files\drivers</Filter>
+    </ClCompile>
+    <ClCompile Include="kthread\idle.c">
+      <Filter>Source Files\kthread</Filter>
+    </ClCompile>
+    <ClCompile Include="kthread\logcat.c">
+      <Filter>Source Files\kthread</Filter>
+    </ClCompile>
+    <ClCompile Include="fs\FAT32.C">
+      <Filter>Source Files\fs</Filter>
+    </ClCompile>
+    <ClCompile Include="fs\FAT322.C">
+      <Filter>Source Files\fs</Filter>
+    </ClCompile>
+    <ClCompile Include="fs\FATMGR.C">
+      <Filter>Source Files\fs</Filter>
+    </ClCompile>
+    <ClCompile Include="fs\FATMGR2.C">
+      <Filter>Source Files\fs</Filter>
+    </ClCompile>
+    <ClCompile Include="fs\FATSTR.C">
+      <Filter>Source Files\fs</Filter>
+    </ClCompile>
+    <ClCompile Include="fs\fsstr.c">
+      <Filter>Source Files\fs</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\EXTCMD.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\FDISK.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\FDISK2.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\FIBONACCI.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\FS.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\HEDIT.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\HYPERTRM.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\IOCTRL_S.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\network.c">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\network2.c">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\SHELL.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\SHELL1.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\STAT_S.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\SYSD_S.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="osentry\DRVENTRY.C">
+      <Filter>Source Files\osentry</Filter>
+    </ClCompile>
+    <ClCompile Include="osentry\mem_scat.c">
+      <Filter>Source Files\osentry</Filter>
+    </ClCompile>
+    <ClCompile Include="osentry\OS_ENTRY.C">
+      <Filter>Source Files\osentry</Filter>
+    </ClCompile>
+    <ClCompile Include="network\api\api_lib.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\api\api_msg.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\autoip.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\def.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\dhcp.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\dns.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\api\err.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\netif\etharp.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\icmp.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\igmp.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\inet.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\inet_chksum.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\init.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\ip.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\ip_addr.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\ip_frag.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\mem.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\memp.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\api\netbuf.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\api\netdb.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\netif.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\api\netifapi.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\pbuf.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\raw.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\api\sockets.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\stats.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\sys.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\arch\sys_arch.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\tcp.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\tcp_in.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\tcp_out.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\api\tcpip.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\timers.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\core\udp.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\SHELL_HELP.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\atox.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\io.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\memory.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\pthread.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\pthread_other.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\stdio.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\string.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\sysmem.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\time.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\sched.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\signal.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\math.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\errno.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\getenv.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\setjmp.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\pthread_mutex.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\hiscmd.c">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="syscall\SYSCALL_IO.C">
+      <Filter>Source Files\syscall</Filter>
+    </ClCompile>
+    <ClCompile Include="syscall\SYSCALL_KERNEL.C">
+      <Filter>Source Files\syscall</Filter>
+    </ClCompile>
+    <ClCompile Include="syscall\SYSCALL_SOCKET.C">
+      <Filter>Source Files\syscall</Filter>
+    </ClCompile>
+    <ClCompile Include="appldr\AppLoader.C">
+      <Filter>Source Files\appldr</Filter>
+    </ClCompile>
+    <ClCompile Include="appldr\AppLoader_ELF.C">
+      <Filter>Source Files\appldr</Filter>
+    </ClCompile>
+    <ClCompile Include="appldr\AppLoader_PE.C">
+      <Filter>Source Files\appldr</Filter>
+    </ClCompile>
+    <ClCompile Include="appldr\AppLoader_STM32.C">
+      <Filter>Source Files\appldr</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\usb.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\usb_ehci.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\usb_hub.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\ehci_pci.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\usb_ohci.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\usb_storage.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\usb_hd.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\xhci_mem.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\xhci_ring.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\xhci.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\xhci_pci.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\ent_ary.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\usb_diag.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\usbmgr.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\usbmouse.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\usb_de.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\usbkbd.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\ehciint.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\protos.c">
+      <Filter>Source Files\netcore</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ethmgr.c">
+      <Filter>Source Files\netcore</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ethentry.c">
+      <Filter>Source Files\netcore</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\hx_inet.c">
+      <Filter>Source Files\netcore</Filter>
+    </ClCompile>
+    <ClCompile Include="network\arch\lwip_pro.c">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\ehciiso.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\uvc_drv.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\uvc.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\fmt_ucmp.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\usbvideo.c">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\uvc_diag.c">
+      <Filter>Source Files\usb</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\Telnet.C">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\telnet2.c">
+      <Filter>Source Files\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\hx_eth.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\usbasync.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\netentry.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\dhcp_srv\dhcp_srv.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\oe_pro.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\rand.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\oemgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\tmo.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\auth.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\chap.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\chpms.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\fsm.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\ipcp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\lcp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\magic.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\pap.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\ppp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\ppp_oe.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\randm.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\vj.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\netglob.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ebridge\ethbrg.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\nat\easynat.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\netmgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\rdxtree.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\nat\hash.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\nat\nattcp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\nat\naticmp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\console.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\debug.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\devmgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\dim.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\iomgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\iomgr2.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\kapi.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\kermod.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\kmemmgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\ktmgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\ktmgr2.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\mem_fbl.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\memmgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\modmgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\objmgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\objqueue.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\pageidx.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\pci_drv.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\perf.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\process.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\smp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\statcpu.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\synobj.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\synobj2.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\system.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\types.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\vmm.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="arch\x86\acpi.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="arch\x86\arch_x86.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="arch\x86\bios.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="arch\x86\biosvga.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="arch\x86\hellocn.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="arch\x86\smpx86.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="arch\x86\apic.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="arch\x86\pic.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\dpi\dpi.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\dpi\dpimgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\dpi\dearray.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\dpi\dpiicmp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\dpi\dpidns.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\dpi\dpihttp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\chardisp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\vmm2.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="syscall\syscall.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\process2.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\system2.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ethio.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="syscall\memxfer.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\scanf.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\cJSON\cJSON.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\strtod.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\cfgmgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="drivers\x86\ahci.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="drivers\x86\ahciio.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="drivers\x86\ahcidrv.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kthread\syslog.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\liblog.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\dpi\dpiland.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\services\ttysvr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\dbm.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\des.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\ipsec.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\sa.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\ah.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\util.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\_sha1.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\esp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\_md5.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\ipseccmd.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\test\md5_test.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\test\des_test.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\test\sha_test.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\test\util_test.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\_ctype.c">
+      <Filter>Source Files\lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\ctype.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\test\sa_test.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\test\esp_test.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\test\ah_test.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\samgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\ipsec_init.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\vticmd.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\ipsectun.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\gre\gretun.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\genip.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\routmgr\rtmgr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\rtcmd.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\genifpp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\ssh.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\ssh_msg.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\ssh_pkt.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\ssh_text.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\sshbn.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\sshdes.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\sshdh.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\sshdss.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\sshmd5.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\sshrsa.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\sshsh256.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\sshsh512.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\sshsha.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ssh\sss_terminal.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\ssh2.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\hhtt\hhtt.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\test\aes_test.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\tinyaes.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\ipsec\aes.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\hhtt\ipcomm.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\pppox\chapmd5.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\cap\capture.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\cfgload.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\wildcard.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\regexp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\fs_dir.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\fs_copy.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="shell\fs_del.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="usb\xhciint.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="arch\x86\vesa.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\drivers\e1000\e1000ex.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\drivers\r8152\r8152_e.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\drivers\r8152\r8152_fw.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\drivers\r8152\rtl8152.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\drivers\rtl8111\rtl8111.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\cst.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="fs\blkcache.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kernel\condvar.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="netcore\drivers\e1000\e1000_wd.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\arch\bpstruct.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\BUFFMGR.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\COMMOBJ.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\console.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\debug.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\DEVMGR.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\dim.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\arch\epstruct.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\GLOBVAR.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\HEAP.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\HELLOCN.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\iomgr.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\KAPI.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\KMEMMGR.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\KTMGR.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ktmgr2.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\KTMSG.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\MAILBOX.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\memmgr.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\MODMGR.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\OBJQUEUE.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\PAGEIDX.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\PCI_DRV.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\PERF.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\RINGBUFF.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\STATCPU.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\StdAfx.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\sysnet.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\SYSTEM.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\TYPES.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="INCLUDE\VMM.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="drivers\x86\com.h">
+      <Filter>Header Files\drv_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="drivers\x86\IDEBASE.H">
+      <Filter>Header Files\drv_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="drivers\x86\IDEHD.H">
+      <Filter>Header Files\drv_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="drivers\x86\KEYBRD.H">
+      <Filter>Header Files\drv_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="drivers\x86\MOUSE.H">
+      <Filter>Header Files\drv_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="kthread\idle.h">
+      <Filter>Header Files\kt_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="kthread\logcat.h">
+      <Filter>Header Files\kt_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="fs\FAT32.H">
+      <Filter>Header Files\fs_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="fs\fsstr.h">
+      <Filter>Header Files\fs_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\EXTCMD.H">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\FDISK.H">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\FIBONACCI.H">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\FS.H">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\HEDIT.H">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\HYPERTRM.H">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\IOCTRL_S.H">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\network.h">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\SHELL.H">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\STAT_S.H">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\SYSD_S.H">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="config\config.h">
+      <Filter>Header Files\config</Filter>
+    </ClInclude>
+    <ClInclude Include="include\arch\cc.h">
+      <Filter>Header Files\net_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="include\lwipopts.h">
+      <Filter>Header Files\net_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="include\lwip\netif.h">
+      <Filter>Header Files\net_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="include\lwip\opt.h">
+      <Filter>Header Files\net_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="include\arch\perf.h">
+      <Filter>Header Files\net_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="include\lwip\sockets.h">
+      <Filter>Header Files\net_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="include\lwip\sys.h">
+      <Filter>Header Files\net_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="include\arch\sys_arch.h">
+      <Filter>Header Files\net_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="include\CharDisplay.H">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="dispaly\BIOSVGA.H">
+      <Filter>Header Files\drv_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\io.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\pthread.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\stddef.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\stdint.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\stdio.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\stdlib.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\string.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\time.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\time_pri.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\signal.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\sched.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\unistd.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\sys\utsname.h">
+      <Filter>Source Files\lib\sys</Filter>
+    </ClInclude>
+    <ClInclude Include="include\process.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\limits.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\setjmp.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\math.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\errno.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\sys\types.h">
+      <Filter>Source Files\lib\sys</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\sys\stat.h">
+      <Filter>Source Files\lib\sys</Filter>
+    </ClInclude>
+    <ClInclude Include="include\byteord.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\align.h">
+      <Filter>Header Files\include</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\usb_defs.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\usb.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\hxadapt.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\usbdescriptors.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\ch9.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\ehci.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\ohci.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\usbroothubdes.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\scsi.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\usbdev_storage.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\xhci.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\usbmouse.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\usbkbd.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\proto.h">
+      <Filter>Header Files\netcore</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ethmgr.h">
+      <Filter>Header Files\netcore</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\hx_inet.h">
+      <Filter>Header Files\netcore</Filter>
+    </ClInclude>
+    <ClInclude Include="network\arch\lwip_pro.h">
+      <Filter>Header Files\net_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\uvc.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\usbiso.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\fmt_ucmp.h">
+      <Filter>Header Files\usb_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\usbvideo.h">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\Telnet.H">
+      <Filter>Header Files\shell_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ssh\ssh.h">
+      <Filter>Header Files\ssh_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\mii.h">
+      <Filter>Header Files\netcore</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\hx_eth.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="usb\usbasync.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\stdbool.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\pci_ids.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\netcfg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\dhcp_srv\dhcp_srv.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\oe_pro.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\oemgr.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\tmo.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\auth.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\chap.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\chpms.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\fsm.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\ipcp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\lcp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\magic.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\pap.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\ppp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\ppp_impl.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\pppdebug.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\randm.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\vj.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\netglob.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\nat\nat.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ebridge\ethbrg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\netmgr.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="network\arch\lwipext.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\rdxtree.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\nat\hash.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\nat\nattcp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\nat\naticmp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\smp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="arch\x86\acpi.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="arch\x86\arch.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="arch\x86\bios.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="arch\x86\biosvga.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="arch\x86\smpx86.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="arch\x86\syn_mech.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="arch\x86\apic.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="arch\x86\pic.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\drivers\usb_ether.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\dpi\dpimgr.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\dpi\dpiicmp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\dpi\dpidns.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\dpi\dpihttp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\hpx\hpx.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\mlayout.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="arch\x86\arch_x86.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="syscall\syscall.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\pmdesc.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\sysinfo.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\genif.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="syscall\memxfer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\precfg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\cJSON\cJSON.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\float.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\cfgmgr.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="drivers\x86\ahci.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="drivers\x86\ahcidef.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ata.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="kthread\syslog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\dpi\dpiland.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\services\ttysvr.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\dbm.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\des.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\debug.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\util.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\ipsec.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\sa.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\ah.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\esp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\md5.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\sha1.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\ipseccmd.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\test\structural_test.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\test\test.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\_ctype.h">
+      <Filter>Header Files\lib_hdr</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\ctype.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\test\sample_ah_pkt.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\samgr.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\vticmd.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\ipsectun.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\gre\gretun.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\routmgr\iprte.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\routmgr\rtmgr.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="shell\rtcmd.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\genifpp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ssh\ssh_def.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ssh\ssh_pkt.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ssh\sshbn.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\hhtt\hhtt.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\tinyaes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\ipsec\aes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\hhtt\ipcomm.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\pppox\chapmd5.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\cap\pcap.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\cap\capture.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\wildcard.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="lib\regexp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="arch\x86\vesa.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\drivers\e1000\e1000ex.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\drivers\r8152\r8152.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\drivers\r8152\r8152_e.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="netcore\drivers\rtl8111\rtl8111.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\cst.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="fs\blkcache.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Authors.txt">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="README.md">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="revise.txt">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="arch\x86\bootsect.asm" />
+    <None Include="arch\x86\hdbs.asm" />
+    <None Include="arch\x86\ntfsbs.asm" />
+    <None Include="arch\x86\realinit.asm" />
+    <None Include="arch\x86\realinit.bin">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="arch\x86\mbr.asm" />
+    <None Include="arch\x86\fat32bs.asm" />
+    <None Include="arch\x86\newldr.asm" />
+    <None Include="netcore\network.cfg" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="netcore\pppox\readme.txt" />
+    <Text Include="usb\usb.txt" />
+    <Text Include="doc\rr_ptmalloc.txt" />
+    <Text Include="doc\todo.txt" />
+    <Text Include="doc\lock_ord.txt" />
+    <Text Include="doc\pendissu.txt" />
+    <Text Include="doc\rev_recd.txt" />
+    <Text Include="network\rev_recd.txt" />
+    <Text Include="netcore\dhcp_srv\dhcp_ms.txt" />
+    <Text Include="netcore\bug_oe.txt" />
+    <Text Include="doc\syscfg.txt" />
+    <Text Include="drivers\x86\ahci_dev.txt" />
+    <Text Include="arch\x86\newboot.txt" />
+    <Text Include="arch\x86\mbr.txt" />
+    <Text Include="doc\install.txt" />
+    <Text Include="doc\ip_hang.txt" />
+    <Text Include="doc\upgrade.txt" />
+    <Text Include="doc\lwip_mt.txt" />
+    <Text Include="doc\newldr.txt" />
+    <Text Include="netcore\ipsec\port.txt" />
+    <Text Include="doc\rwslock.txt" />
+    <Text Include="netcore\init_desc.txt" />
+    <Text Include="doc\vpncfg.txt" />
+    <Text Include="netcore\cap\todo.txt" />
+    <Text Include="netcore\dhcp_srv\jsnfmt.txt" />
+    <Text Include="netcore\pppox\cfgfmt.txt" />
+    <Text Include="doc\printf.txt" />
+    <Text Include="doc\thread_lfm.txt" />
+    <Text Include="doc\call_stack_trace.txt" />
+    <Text Include="doc\wait_queue.txt" />
+    <Text Include="doc\block_cache.txt" />
+    <Text Include="doc\process_delete.txt" />
+    <Text Include="doc\install_on_new_vhd.txt" />
+    <Text Include="doc\cfs_port.txt" />
+    <Text Include="doc\vti_cfg.txt" />
+    <Text Include="doc\arm_port.txt" />
+  </ItemGroup>
+</Project>

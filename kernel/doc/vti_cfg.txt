@@ -1,0 +1,78 @@
+Current configuration loading process of genif:
+1. In RegisterGenif routine, invokes GetGenifConfig routine;
+2. In GetGenifConfig routine, gets the genif's configurations from in
+   memory config database and set the attributes of genif accordingly;
+
+Link status change process:
+1. In Initialize(ethernet and other physical device drivers) or vti_add
+   routines, invokes NetworkManager.LinkStatusChange routine, after the
+   genif is registered into system(RegisterGenif);
+2. NetworkManager then invokes each protocol's LinkStatusChange routine,
+   to notify protocol object the event;
+3. The IPv4 protocol will remove or add the direct route of the genif
+   according to link status(down or up);
+
+The auto configuration process of HT2(same to other VTI):
+1. In LinkStatusChange routine of NetworkManager, loads all child genif
+   of current genif, if the genif's type is ETHERNET or VLANIF, since tunnel
+   interface will based on these physical interface. If the genif's
+   type is TUNNEL or other virtual interface, then skip. If also apply
+   the same process of loading child genif, it may lead system crash in
+   case of infinite loop;
+2. When the link status change to down, then delete all child genif of
+   current interface, the current interface's type also must be ETHERENT
+   or VLANIF;
+3. In the HT2 vti configuration loading process: reads all JSON config
+   object from in memory database, check if the vit's parent genif is
+   current one, then loads vit's name and address and invokes ht2tun_add
+   routine;
+4. The ht2tun_add routine will invokes RegisterGenif, then invokes 
+   GetGenifConfig further. In GetGenifConfig routine, loads other parameters
+   such as peer-addr, key-file, peer-port, from in memory config database,
+   and config them into vti genif. So the GetGenifConfig routine must distinguish
+   the genif's type and apply different process;
+5. The ht2tun_add routine will also invoke LinkStatusChange routine, but
+   the genif type is not EHTERNET and VLANIF, so there no more child genif
+   configuration loading process, this blocks the potential infinite loop;
+6. In the down event of LinkStatusChange routine, just unload child genif,
+   the unloading process will invoke ht2tun_del routine accordingly;
+7. The ht2tun_add and ht2tun_del routines should process ht2's background
+   thread and other data structures properly, with no more revision for
+   these existing routines;
+8. The auto configuration process verifies the hirarchy architectur of genif
+   in HelloX kernel, there maybe issue but should work in theory;
+
+ISSUE encountered:
+1. LinkStatusChange is a callback routine and is invoked in interrupt context
+   in most case, so if the VTI's configuration is loaded in this routine, it
+   will trigger system BUG since block functions such as ReadFile/CreateFile
+   are called, so should avoid file reading or other time consuming operations;
+   
+   Workaround of HT2 vit: 
+     Move the key loading operation into HT2's background thread, just "borrow"
+	 the thread context to operate CreateFile/ReadFile operations.
+
+VTI release process:
+1. Implement the genif_destructor routine and set into genif object gefore
+   invoke RegisterGenif;
+2. When unload(trigger by link status down), the network manager or unload
+   routine will invoke the genif_destructor routine one by one in child list;
+3. The genif_destructor routine then invokes ht2tun_del routine;
+
+VTI configure change process:
+1. When IP address changed or set in parent genif(triggereb by invoke AddGenifAddress),
+   the operations parameter is set to GENIF_ADDRESS_CHANGED;
+2. The child interface then obtain parent's ip address and set as tunnel source, in
+   genif_ioctrl routine;
+
+ISSUE:
+1. Parent genif's IP address is not obtained yet, how to config child later? --OK
+2. Link shut and enable again, leads name conflict and ht2_work page exception;
+3. Confirm if a host route to vti genif is added into route list; --OK
+4. Implement other setings(peer-addr/key-file) of HT2 vti; --OK
+5. Implement the unloading process of HT2 VTIs, in LinkStatusChange(down); --OK
+6. Implement the peer-port and local-port auto setting; --OK
+7. Enable or disable of hello mechanism on HT2 vti, to avoid introduce DDoS attack;
+8. Remove key file from import directory;
+9. Remove __LOG of icmp unreachable; -- OK
+10. Do thoroghly testing of the new version; -- OK

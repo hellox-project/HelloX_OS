@@ -1,0 +1,709 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <SccProjectName />
+    <SccLocalPath />
+    <ProjectGuid>{156D873E-78D4-9A45-FEBE-A97A5EB779CB}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0.19041.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v120</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v141</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>.\Release\</OutDir>
+    <IntDir>.\Release\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+    <GenerateManifest>false</GenerateManifest>
+    <IncludePath>fs;usb;config;jvm;network;Lib;drivers;netcore</IncludePath>
+    <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules />
+    <CodeAnalysisRuleAssemblies />
+    <IgnoreImportLibrary>true</IgnoreImportLibrary>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>.\Debug\</OutDir>
+    <IntDir>.\Debug\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+    <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules />
+    <CodeAnalysisRuleAssemblies />
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MinSpace</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>.\include;.\arch\x86;.\jvm\arch;.\jvm\classlib\openjdk;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;MASTER_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\Release\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>.\Release\master.pch</PrecompiledHeaderOutputFile>
+      <ObjectFileName>.\Release\</ObjectFileName>
+      <ProgramDataBaseFileName>.\Release\</ProgramDataBaseFileName>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <EnableEnhancedInstructionSet>NoExtensions</EnableEnhancedInstructionSet>
+      <AssemblerOutput>AssemblyAndMachineCode</AssemblerOutput>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\Release\master.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0804</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\Release\master.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <LinkDLL>true</LinkDLL>
+      <SubSystem>Console</SubSystem>
+      <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
+      <OutputFile>Release\master.dll</OutputFile>
+      <ImportLibrary>.\Release\master.lib</ImportLibrary>
+      <AdditionalOptions> /ALIGN:64</AdditionalOptions>
+      <BaseAddress>0x110000</BaseAddress>
+      <AdditionalDependencies>%(AdditionalDependencies)</AdditionalDependencies>
+      <EntryPointSymbol>__OS_Entry</EntryPointSymbol>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <GenerateMapFile>true</GenerateMapFile>
+    </Link>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <MinimalRebuild>true</MinimalRebuild>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;MASTER_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\Debug\</AssemblerListingLocation>
+      <PrecompiledHeaderOutputFile>.\Debug\master.pch</PrecompiledHeaderOutputFile>
+      <ObjectFileName>.\Debug\</ObjectFileName>
+      <ProgramDataBaseFileName>.\Debug\</ProgramDataBaseFileName>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\Debug\master.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0804</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\Debug\master.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <LinkDLL>true</LinkDLL>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
+      <OutputFile>.\Debug\master.dll</OutputFile>
+      <ImportLibrary>.\Debug\master.lib</ImportLibrary>
+      <AdditionalOptions> /ALIGN:16</AdditionalOptions>
+      <BaseAddress>0x110000</BaseAddress>
+      <EntryPointSymbol>?__init%40%40YAXXZ</EntryPointSymbol>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="appldr\AppLoader.C" />
+    <ClCompile Include="appldr\AppLoader_ELF.C" />
+    <ClCompile Include="appldr\AppLoader_PE.C" />
+    <ClCompile Include="appldr\AppLoader_STM32.C" />
+    <ClCompile Include="arch\x86\acpi.c" />
+    <ClCompile Include="arch\x86\apic.c" />
+    <ClCompile Include="arch\x86\arch_x86.c" />
+    <ClCompile Include="arch\x86\bios.c" />
+    <ClCompile Include="arch\x86\biosvga.c" />
+    <ClCompile Include="arch\x86\hellocn.c" />
+    <ClCompile Include="arch\x86\pic.c" />
+    <ClCompile Include="arch\x86\smpx86.c" />
+    <ClCompile Include="arch\x86\vesa.c" />
+    <ClCompile Include="drivers\x86\ahci.c" />
+    <ClCompile Include="drivers\x86\ahcidrv.c" />
+    <ClCompile Include="drivers\x86\ahciio.c" />
+    <ClCompile Include="drivers\x86\com.c" />
+    <ClCompile Include="drivers\x86\IDEBASE.C" />
+    <ClCompile Include="drivers\x86\IDEHD.C" />
+    <ClCompile Include="drivers\x86\KEYBRD.C" />
+    <ClCompile Include="drivers\x86\MOUSE.C" />
+    <ClCompile Include="fs\blkcache.c" />
+    <ClCompile Include="kernel\cfgmgr.c" />
+    <ClCompile Include="kernel\chardisp.c" />
+    <ClCompile Include="kernel\condvar.c" />
+    <ClCompile Include="kernel\console.c" />
+    <ClCompile Include="kernel\cst.c" />
+    <ClCompile Include="kernel\dbm.c" />
+    <ClCompile Include="kernel\debug.c" />
+    <ClCompile Include="kernel\devmgr.c" />
+    <ClCompile Include="kernel\dim.c" />
+    <ClCompile Include="kernel\iomgr.c" />
+    <ClCompile Include="kernel\iomgr2.c" />
+    <ClCompile Include="kernel\kapi.c" />
+    <ClCompile Include="kernel\kermod.c" />
+    <ClCompile Include="kernel\kmemmgr.c" />
+    <ClCompile Include="kernel\ktmgr.c" />
+    <ClCompile Include="kernel\ktmgr2.c" />
+    <ClCompile Include="kernel\memmgr.c" />
+    <ClCompile Include="kernel\mem_fbl.c" />
+    <ClCompile Include="kernel\modmgr.c" />
+    <ClCompile Include="kernel\objmgr.c" />
+    <ClCompile Include="kernel\objqueue.c" />
+    <ClCompile Include="kernel\pageidx.c" />
+    <ClCompile Include="kernel\pci_drv.c" />
+    <ClCompile Include="kernel\perf.c" />
+    <ClCompile Include="kernel\process.c" />
+    <ClCompile Include="kernel\process2.c" />
+    <ClCompile Include="kernel\smp.c" />
+    <ClCompile Include="kernel\statcpu.c" />
+    <ClCompile Include="kernel\synobj.c" />
+    <ClCompile Include="kernel\synobj2.c" />
+    <ClCompile Include="kernel\system.c" />
+    <ClCompile Include="kernel\system2.c" />
+    <ClCompile Include="kernel\types.c" />
+    <ClCompile Include="kernel\vmm.c" />
+    <ClCompile Include="kernel\vmm2.c" />
+    <ClCompile Include="kthread\idle.c" />
+    <ClCompile Include="kthread\logcat.c" />
+    <ClCompile Include="fs\FAT32.C" />
+    <ClCompile Include="fs\FAT322.C" />
+    <ClCompile Include="fs\FATMGR.C" />
+    <ClCompile Include="fs\FATMGR2.C" />
+    <ClCompile Include="fs\FATSTR.C" />
+    <ClCompile Include="fs\fsstr.c" />
+    <ClCompile Include="kthread\syslog.c" />
+    <ClCompile Include="lib\atox.c" />
+    <ClCompile Include="lib\cJSON\cJSON.c" />
+    <ClCompile Include="lib\ctype.c" />
+    <ClCompile Include="lib\regexp.c" />
+    <ClCompile Include="lib\wildcard.c" />
+    <ClCompile Include="lib\_ctype.c" />
+    <ClCompile Include="lib\errno.c" />
+    <ClCompile Include="lib\getenv.c" />
+    <ClCompile Include="lib\io.c" />
+    <ClCompile Include="lib\math.c" />
+    <ClCompile Include="lib\memory.c" />
+    <ClCompile Include="lib\pthread.c" />
+    <ClCompile Include="lib\pthread_mutex.c" />
+    <ClCompile Include="lib\pthread_other.c" />
+    <ClCompile Include="lib\rand.c" />
+    <ClCompile Include="lib\rdxtree.c" />
+    <ClCompile Include="lib\scanf.c" />
+    <ClCompile Include="lib\sched.c" />
+    <ClCompile Include="lib\setjmp.c" />
+    <ClCompile Include="lib\signal.c" />
+    <ClCompile Include="lib\stdio.c" />
+    <ClCompile Include="lib\string.c" />
+    <ClCompile Include="lib\strtod.c" />
+    <ClCompile Include="lib\liblog.c" />
+    <ClCompile Include="lib\sysmem.c" />
+    <ClCompile Include="lib\time.c" />
+    <ClCompile Include="netcore\cap\capture.c" />
+    <ClCompile Include="netcore\cfgload.c" />
+    <ClCompile Include="netcore\dhcp_srv\dhcp_srv.c" />
+    <ClCompile Include="netcore\dpi\dearray.c" />
+    <ClCompile Include="netcore\dpi\dpi.c" />
+    <ClCompile Include="netcore\dpi\dpidns.c" />
+    <ClCompile Include="netcore\dpi\dpihttp.c" />
+    <ClCompile Include="netcore\dpi\dpiicmp.c" />
+    <ClCompile Include="netcore\dpi\dpiland.c" />
+    <ClCompile Include="netcore\dpi\dpimgr.c" />
+    <ClCompile Include="netcore\drivers\e1000\e1000ex.c" />
+    <ClCompile Include="netcore\drivers\e1000\e1000_wd.c" />
+    <ClCompile Include="netcore\drivers\r8152\r8152_e.c" />
+    <ClCompile Include="netcore\drivers\r8152\r8152_fw.c" />
+    <ClCompile Include="netcore\drivers\r8152\rtl8152.c" />
+    <ClCompile Include="netcore\drivers\rtl8111\rtl8111.c" />
+    <ClCompile Include="netcore\ebridge\ethbrg.c" />
+    <ClCompile Include="netcore\ethentry.c" />
+    <ClCompile Include="netcore\ethio.c" />
+    <ClCompile Include="netcore\ethmgr.c" />
+    <ClCompile Include="netcore\genip.c" />
+    <ClCompile Include="netcore\gre\gretun.c" />
+    <ClCompile Include="netcore\hhtt\hhtt.c" />
+    <ClCompile Include="netcore\hhtt\ipcomm.c" />
+    <ClCompile Include="netcore\hx_eth.c" />
+    <ClCompile Include="netcore\hx_inet.c" />
+    <ClCompile Include="netcore\ipsec\aes.c" />
+    <ClCompile Include="netcore\ipsec\tinyaes.c" />
+    <ClCompile Include="netcore\ipsec\ah.c" />
+    <ClCompile Include="netcore\ipsec\des.c" />
+    <ClCompile Include="netcore\ipsec\esp.c" />
+    <ClCompile Include="netcore\ipsec\ipsectun.c" />
+    <ClCompile Include="netcore\ipsec\ipsec_init.c" />
+    <ClCompile Include="netcore\ipsec\ipsec.c" />
+    <ClCompile Include="netcore\ipsec\sa.c" />
+    <ClCompile Include="netcore\ipsec\samgr.c" />
+    <ClCompile Include="netcore\ipsec\test\aes_test.c" />
+    <ClCompile Include="netcore\ipsec\test\ah_test.c" />
+    <ClCompile Include="netcore\ipsec\test\des_test.c" />
+    <ClCompile Include="netcore\ipsec\test\esp_test.c" />
+    <ClCompile Include="netcore\ipsec\test\md5_test.c" />
+    <ClCompile Include="netcore\ipsec\test\sa_test.c" />
+    <ClCompile Include="netcore\ipsec\test\sha_test.c" />
+    <ClCompile Include="netcore\ipsec\test\util_test.c" />
+    <ClCompile Include="netcore\ipsec\_md5.c" />
+    <ClCompile Include="netcore\ipsec\_sha1.c" />
+    <ClCompile Include="netcore\ipsec\util.c" />
+    <ClCompile Include="netcore\nat\easynat.c" />
+    <ClCompile Include="netcore\nat\hash.c" />
+    <ClCompile Include="netcore\nat\naticmp.c" />
+    <ClCompile Include="netcore\nat\nattcp.c" />
+    <ClCompile Include="netcore\netentry.c" />
+    <ClCompile Include="netcore\netglob.c" />
+    <ClCompile Include="netcore\netmgr.c" />
+    <ClCompile Include="netcore\pppox\auth.c" />
+    <ClCompile Include="netcore\pppox\chap.c" />
+    <ClCompile Include="netcore\pppox\chpms.c" />
+    <ClCompile Include="netcore\pppox\fsm.c" />
+    <ClCompile Include="netcore\pppox\genifpp.c" />
+    <ClCompile Include="netcore\pppox\ipcp.c" />
+    <ClCompile Include="netcore\pppox\lcp.c" />
+    <ClCompile Include="netcore\pppox\magic.c" />
+    <ClCompile Include="netcore\pppox\chapmd5.c" />
+    <ClCompile Include="netcore\pppox\oe_pro.c" />
+    <ClCompile Include="netcore\pppox\oemgr.c" />
+    <ClCompile Include="netcore\pppox\pap.c" />
+    <ClCompile Include="netcore\pppox\ppp.c" />
+    <ClCompile Include="netcore\pppox\ppp_oe.c" />
+    <ClCompile Include="netcore\pppox\randm.c" />
+    <ClCompile Include="netcore\pppox\vj.c" />
+    <ClCompile Include="netcore\protos.c" />
+    <ClCompile Include="netcore\routmgr\rtmgr.c" />
+    <ClCompile Include="netcore\services\ttysvr.c" />
+    <ClCompile Include="netcore\tmo.c" />
+    <ClCompile Include="network\arch\lwip_pro.c" />
+    <ClCompile Include="shell\EXTCMD.C" />
+    <ClCompile Include="shell\FDISK.C" />
+    <ClCompile Include="shell\FDISK2.C" />
+    <ClCompile Include="shell\FIBONACCI.C" />
+    <ClCompile Include="shell\FS.C" />
+    <ClCompile Include="shell\fs_copy.c" />
+    <ClCompile Include="shell\fs_del.c" />
+    <ClCompile Include="shell\fs_dir.c" />
+    <ClCompile Include="shell\HEDIT.C" />
+    <ClCompile Include="shell\hiscmd.c" />
+    <ClCompile Include="shell\HYPERTRM.C" />
+    <ClCompile Include="shell\IOCTRL_S.C" />
+    <ClCompile Include="shell\ipseccmd.c" />
+    <ClCompile Include="shell\network.c" />
+    <ClCompile Include="shell\network2.c" />
+    <ClCompile Include="shell\rtcmd.c" />
+    <ClCompile Include="shell\SHELL.C" />
+    <ClCompile Include="shell\SHELL1.C" />
+    <ClCompile Include="shell\SHELL_HELP.C" />
+    <ClCompile Include="shell\ssh2.c" />
+    <ClCompile Include="shell\STAT_S.C" />
+    <ClCompile Include="shell\SYSD_S.C" />
+    <ClCompile Include="osentry\DRVENTRY.C" />
+    <ClCompile Include="osentry\mem_scat.c" />
+    <ClCompile Include="osentry\OS_ENTRY.C" />
+    <ClCompile Include="network\api\api_lib.c" />
+    <ClCompile Include="network\api\api_msg.c" />
+    <ClCompile Include="network\core\autoip.c" />
+    <ClCompile Include="network\core\def.c" />
+    <ClCompile Include="network\core\dhcp.c" />
+    <ClCompile Include="network\core\dns.c" />
+    <ClCompile Include="network\api\err.c" />
+    <ClCompile Include="network\netif\etharp.c" />
+    <ClCompile Include="network\core\icmp.c" />
+    <ClCompile Include="network\core\igmp.c" />
+    <ClCompile Include="network\core\inet.c" />
+    <ClCompile Include="network\core\inet_chksum.c" />
+    <ClCompile Include="network\core\init.c" />
+    <ClCompile Include="network\core\ip.c" />
+    <ClCompile Include="network\core\ip_addr.c" />
+    <ClCompile Include="network\core\ip_frag.c" />
+    <ClCompile Include="network\core\mem.c" />
+    <ClCompile Include="network\core\memp.c" />
+    <ClCompile Include="network\api\netbuf.c" />
+    <ClCompile Include="network\api\netdb.c" />
+    <ClCompile Include="network\core\netif.c" />
+    <ClCompile Include="network\api\netifapi.c" />
+    <ClCompile Include="network\core\pbuf.c" />
+    <ClCompile Include="network\core\raw.c" />
+    <ClCompile Include="network\api\sockets.c" />
+    <ClCompile Include="network\core\stats.c" />
+    <ClCompile Include="network\core\sys.c" />
+    <ClCompile Include="network\arch\sys_arch.c" />
+    <ClCompile Include="network\core\tcp.c" />
+    <ClCompile Include="network\core\tcp_in.c" />
+    <ClCompile Include="network\core\tcp_out.c" />
+    <ClCompile Include="network\api\tcpip.c" />
+    <ClCompile Include="network\core\timers.c" />
+    <ClCompile Include="network\core\udp.c" />
+    <ClCompile Include="shell\Telnet.C" />
+    <ClCompile Include="shell\telnet2.c" />
+    <ClCompile Include="shell\usbvideo.c" />
+    <ClCompile Include="shell\vticmd.c" />
+    <ClCompile Include="ssh\ssh.c" />
+    <ClCompile Include="ssh\sshbn.c" />
+    <ClCompile Include="ssh\sshdes.c" />
+    <ClCompile Include="ssh\sshdh.c" />
+    <ClCompile Include="ssh\sshdss.c" />
+    <ClCompile Include="ssh\sshmd5.c" />
+    <ClCompile Include="ssh\sshrsa.c" />
+    <ClCompile Include="ssh\sshsh256.c" />
+    <ClCompile Include="ssh\sshsh512.c" />
+    <ClCompile Include="ssh\sshsha.c" />
+    <ClCompile Include="ssh\ssh_msg.c" />
+    <ClCompile Include="ssh\ssh_pkt.c" />
+    <ClCompile Include="ssh\ssh_text.c" />
+    <ClCompile Include="ssh\sss_terminal.c" />
+    <ClCompile Include="syscall\memxfer.c" />
+    <ClCompile Include="syscall\syscall.c" />
+    <ClCompile Include="syscall\SYSCALL_IO.C" />
+    <ClCompile Include="syscall\SYSCALL_KERNEL.C" />
+    <ClCompile Include="syscall\SYSCALL_SOCKET.C" />
+    <ClCompile Include="usb\ehciint.c" />
+    <ClCompile Include="usb\ehciiso.c" />
+    <ClCompile Include="usb\ehci_pci.c" />
+    <ClCompile Include="usb\ent_ary.c" />
+    <ClCompile Include="usb\fmt_ucmp.c" />
+    <ClCompile Include="usb\usb.c" />
+    <ClCompile Include="usb\usbasync.c" />
+    <ClCompile Include="usb\usbkbd.c" />
+    <ClCompile Include="usb\usbmgr.c" />
+    <ClCompile Include="usb\usbmouse.c" />
+    <ClCompile Include="usb\usb_de.c" />
+    <ClCompile Include="usb\usb_diag.c" />
+    <ClCompile Include="usb\usb_ehci.c" />
+    <ClCompile Include="usb\usb_hd.c" />
+    <ClCompile Include="usb\usb_hub.c" />
+    <ClCompile Include="usb\usb_ohci.c" />
+    <ClCompile Include="usb\usb_storage.c" />
+    <ClCompile Include="usb\uvc.c" />
+    <ClCompile Include="usb\uvc_diag.c" />
+    <ClCompile Include="usb\uvc_drv.c" />
+    <ClCompile Include="usb\xhci.c" />
+    <ClCompile Include="usb\xhciint.c" />
+    <ClCompile Include="usb\xhci_mem.c" />
+    <ClCompile Include="usb\xhci_pci.c" />
+    <ClCompile Include="usb\xhci_ring.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="arch\x86\acpi.h" />
+    <ClInclude Include="arch\x86\apic.h" />
+    <ClInclude Include="arch\x86\arch.h" />
+    <ClInclude Include="arch\x86\arch_x86.h" />
+    <ClInclude Include="arch\x86\bios.h" />
+    <ClInclude Include="arch\x86\biosvga.h" />
+    <ClInclude Include="arch\x86\pic.h" />
+    <ClInclude Include="arch\x86\smpx86.h" />
+    <ClInclude Include="arch\x86\syn_mech.h" />
+    <ClInclude Include="arch\x86\vesa.h" />
+    <ClInclude Include="dispaly\BIOSVGA.H" />
+    <ClInclude Include="drivers\x86\ahci.h" />
+    <ClInclude Include="drivers\x86\ahcidef.h" />
+    <ClInclude Include="fs\blkcache.h" />
+    <ClInclude Include="include\align.h" />
+    <ClInclude Include="include\arch\bpstruct.h" />
+    <ClInclude Include="include\ata.h" />
+    <ClInclude Include="INCLUDE\BUFFMGR.H" />
+    <ClInclude Include="include\byteord.h" />
+    <ClInclude Include="include\cfgmgr.h" />
+    <ClInclude Include="include\CharDisplay.H" />
+    <ClInclude Include="INCLUDE\COMMOBJ.H" />
+    <ClInclude Include="include\console.h" />
+    <ClInclude Include="include\cst.h" />
+    <ClInclude Include="include\dbm.h" />
+    <ClInclude Include="include\debug.h" />
+    <ClInclude Include="INCLUDE\DEVMGR.H" />
+    <ClInclude Include="INCLUDE\dim.h" />
+    <ClInclude Include="include\arch\epstruct.h" />
+    <ClInclude Include="INCLUDE\GLOBVAR.H" />
+    <ClInclude Include="INCLUDE\HEAP.H" />
+    <ClInclude Include="INCLUDE\HELLOCN.H" />
+    <ClInclude Include="INCLUDE\iomgr.h" />
+    <ClInclude Include="include\KAPI.H" />
+    <ClInclude Include="INCLUDE\KMEMMGR.H" />
+    <ClInclude Include="INCLUDE\KTMGR.H" />
+    <ClInclude Include="include\ktmgr2.h" />
+    <ClInclude Include="INCLUDE\KTMSG.H" />
+    <ClInclude Include="INCLUDE\MAILBOX.H" />
+    <ClInclude Include="INCLUDE\memmgr.h" />
+    <ClInclude Include="include\mlayout.h" />
+    <ClInclude Include="INCLUDE\MODMGR.H" />
+    <ClInclude Include="INCLUDE\OBJQUEUE.H" />
+    <ClInclude Include="INCLUDE\PAGEIDX.H" />
+    <ClInclude Include="INCLUDE\PCI_DRV.H" />
+    <ClInclude Include="include\pci_ids.h" />
+    <ClInclude Include="INCLUDE\PERF.H" />
+    <ClInclude Include="include\pmdesc.h" />
+    <ClInclude Include="include\process.h" />
+    <ClInclude Include="INCLUDE\RINGBUFF.H" />
+    <ClInclude Include="include\smp.h" />
+    <ClInclude Include="include\ssh\ssh.h" />
+    <ClInclude Include="INCLUDE\STATCPU.H" />
+    <ClInclude Include="INCLUDE\StdAfx.h" />
+    <ClInclude Include="include\sysinfo.h" />
+    <ClInclude Include="include\sysnet.h" />
+    <ClInclude Include="INCLUDE\SYSTEM.H" />
+    <ClInclude Include="INCLUDE\TYPES.H" />
+    <ClInclude Include="INCLUDE\VMM.H" />
+    <ClInclude Include="drivers\x86\com.h" />
+    <ClInclude Include="drivers\x86\IDEBASE.H" />
+    <ClInclude Include="drivers\x86\IDEHD.H" />
+    <ClInclude Include="drivers\x86\KEYBRD.H" />
+    <ClInclude Include="drivers\x86\MOUSE.H" />
+    <ClInclude Include="kthread\idle.h" />
+    <ClInclude Include="kthread\logcat.h" />
+    <ClInclude Include="fs\FAT32.H" />
+    <ClInclude Include="fs\fsstr.h" />
+    <ClInclude Include="kthread\syslog.h" />
+    <ClInclude Include="lib\cJSON\cJSON.h" />
+    <ClInclude Include="lib\ctype.h" />
+    <ClInclude Include="lib\regexp.h" />
+    <ClInclude Include="lib\wildcard.h" />
+    <ClInclude Include="lib\_ctype.h" />
+    <ClInclude Include="lib\errno.h" />
+    <ClInclude Include="lib\float.h" />
+    <ClInclude Include="lib\io.h" />
+    <ClInclude Include="lib\limits.h" />
+    <ClInclude Include="lib\math.h" />
+    <ClInclude Include="lib\pthread.h" />
+    <ClInclude Include="lib\rdxtree.h" />
+    <ClInclude Include="lib\sched.h" />
+    <ClInclude Include="lib\setjmp.h" />
+    <ClInclude Include="lib\signal.h" />
+    <ClInclude Include="lib\stdbool.h" />
+    <ClInclude Include="lib\stddef.h" />
+    <ClInclude Include="lib\stdint.h" />
+    <ClInclude Include="lib\stdio.h" />
+    <ClInclude Include="lib\stdlib.h" />
+    <ClInclude Include="lib\string.h" />
+    <ClInclude Include="lib\sys\stat.h" />
+    <ClInclude Include="lib\sys\types.h" />
+    <ClInclude Include="lib\sys\utsname.h" />
+    <ClInclude Include="lib\time.h" />
+    <ClInclude Include="lib\time_pri.h" />
+    <ClInclude Include="lib\unistd.h" />
+    <ClInclude Include="netcore\cap\capture.h" />
+    <ClInclude Include="netcore\cap\pcap.h" />
+    <ClInclude Include="netcore\dhcp_srv\dhcp_srv.h" />
+    <ClInclude Include="netcore\dpi\dpidns.h" />
+    <ClInclude Include="netcore\dpi\dpihttp.h" />
+    <ClInclude Include="netcore\dpi\dpiicmp.h" />
+    <ClInclude Include="netcore\dpi\dpiland.h" />
+    <ClInclude Include="netcore\dpi\dpimgr.h" />
+    <ClInclude Include="netcore\drivers\e1000\e1000ex.h" />
+    <ClInclude Include="netcore\drivers\r8152\r8152.h" />
+    <ClInclude Include="netcore\drivers\r8152\r8152_e.h" />
+    <ClInclude Include="netcore\drivers\rtl8111\rtl8111.h" />
+    <ClInclude Include="netcore\drivers\usb_ether.h" />
+    <ClInclude Include="netcore\ebridge\ethbrg.h" />
+    <ClInclude Include="netcore\ethmgr.h" />
+    <ClInclude Include="netcore\genif.h" />
+    <ClInclude Include="netcore\gre\gretun.h" />
+    <ClInclude Include="netcore\hhtt\hhtt.h" />
+    <ClInclude Include="netcore\hhtt\ipcomm.h" />
+    <ClInclude Include="netcore\hpx\hpx.h" />
+    <ClInclude Include="netcore\hx_eth.h" />
+    <ClInclude Include="netcore\hx_inet.h" />
+    <ClInclude Include="netcore\ipsec\aes.h" />
+    <ClInclude Include="netcore\ipsec\tinyaes.h" />
+    <ClInclude Include="netcore\ipsec\ah.h" />
+    <ClInclude Include="netcore\ipsec\debug.h" />
+    <ClInclude Include="netcore\ipsec\des.h" />
+    <ClInclude Include="netcore\ipsec\esp.h" />
+    <ClInclude Include="netcore\ipsec\ipsec.h" />
+    <ClInclude Include="netcore\ipsec\ipsectun.h" />
+    <ClInclude Include="netcore\ipsec\md5.h" />
+    <ClInclude Include="netcore\ipsec\sa.h" />
+    <ClInclude Include="netcore\ipsec\samgr.h" />
+    <ClInclude Include="netcore\ipsec\sha1.h" />
+    <ClInclude Include="netcore\ipsec\test\sample_ah_pkt.h" />
+    <ClInclude Include="netcore\ipsec\test\structural_test.h" />
+    <ClInclude Include="netcore\ipsec\test\test.h" />
+    <ClInclude Include="netcore\ipsec\util.h" />
+    <ClInclude Include="netcore\mii.h" />
+    <ClInclude Include="netcore\nat\hash.h" />
+    <ClInclude Include="netcore\nat\nat.h" />
+    <ClInclude Include="netcore\nat\naticmp.h" />
+    <ClInclude Include="netcore\nat\nattcp.h" />
+    <ClInclude Include="netcore\netcfg.h" />
+    <ClInclude Include="netcore\netglob.h" />
+    <ClInclude Include="netcore\netmgr.h" />
+    <ClInclude Include="netcore\pppox\auth.h" />
+    <ClInclude Include="netcore\pppox\chap.h" />
+    <ClInclude Include="netcore\pppox\chpms.h" />
+    <ClInclude Include="netcore\pppox\fsm.h" />
+    <ClInclude Include="netcore\pppox\genifpp.h" />
+    <ClInclude Include="netcore\pppox\ipcp.h" />
+    <ClInclude Include="netcore\pppox\lcp.h" />
+    <ClInclude Include="netcore\pppox\magic.h" />
+    <ClInclude Include="netcore\pppox\chapmd5.h" />
+    <ClInclude Include="netcore\pppox\oe_pro.h" />
+    <ClInclude Include="netcore\pppox\oemgr.h" />
+    <ClInclude Include="netcore\pppox\pap.h" />
+    <ClInclude Include="netcore\pppox\ppp.h" />
+    <ClInclude Include="netcore\pppox\pppdebug.h" />
+    <ClInclude Include="netcore\pppox\ppp_impl.h" />
+    <ClInclude Include="netcore\pppox\randm.h" />
+    <ClInclude Include="netcore\pppox\vj.h" />
+    <ClInclude Include="netcore\precfg.h" />
+    <ClInclude Include="netcore\proto.h" />
+    <ClInclude Include="netcore\routmgr\iprte.h" />
+    <ClInclude Include="netcore\routmgr\rtmgr.h" />
+    <ClInclude Include="netcore\services\ttysvr.h" />
+    <ClInclude Include="netcore\tmo.h" />
+    <ClInclude Include="network\arch\lwipext.h" />
+    <ClInclude Include="network\arch\lwip_pro.h" />
+    <ClInclude Include="shell\EXTCMD.H" />
+    <ClInclude Include="shell\FDISK.H" />
+    <ClInclude Include="shell\FIBONACCI.H" />
+    <ClInclude Include="shell\FS.H" />
+    <ClInclude Include="shell\HEDIT.H" />
+    <ClInclude Include="shell\HYPERTRM.H" />
+    <ClInclude Include="shell\IOCTRL_S.H" />
+    <ClInclude Include="shell\ipseccmd.h" />
+    <ClInclude Include="shell\network.h" />
+    <ClInclude Include="shell\rtcmd.h" />
+    <ClInclude Include="shell\SHELL.H" />
+    <ClInclude Include="shell\STAT_S.H" />
+    <ClInclude Include="shell\SYSD_S.H" />
+    <ClInclude Include="config\config.h" />
+    <ClInclude Include="include\arch\cc.h" />
+    <ClInclude Include="include\lwipopts.h" />
+    <ClInclude Include="include\lwip\netif.h" />
+    <ClInclude Include="include\lwip\opt.h" />
+    <ClInclude Include="include\arch\perf.h" />
+    <ClInclude Include="include\lwip\sockets.h" />
+    <ClInclude Include="include\lwip\sys.h" />
+    <ClInclude Include="include\arch\sys_arch.h" />
+    <ClInclude Include="shell\Telnet.H" />
+    <ClInclude Include="shell\usbvideo.h" />
+    <ClInclude Include="shell\vticmd.h" />
+    <ClInclude Include="ssh\sshbn.h" />
+    <ClInclude Include="ssh\ssh_def.h" />
+    <ClInclude Include="ssh\ssh_pkt.h" />
+    <ClInclude Include="syscall\memxfer.h" />
+    <ClInclude Include="syscall\syscall.h" />
+    <ClInclude Include="usb\ch9.h" />
+    <ClInclude Include="usb\ehci.h" />
+    <ClInclude Include="usb\fmt_ucmp.h" />
+    <ClInclude Include="usb\hxadapt.h" />
+    <ClInclude Include="usb\ohci.h" />
+    <ClInclude Include="usb\scsi.h" />
+    <ClInclude Include="usb\usb.h" />
+    <ClInclude Include="usb\usbasync.h" />
+    <ClInclude Include="usb\usbdescriptors.h" />
+    <ClInclude Include="usb\usbdev_storage.h" />
+    <ClInclude Include="usb\usbiso.h" />
+    <ClInclude Include="usb\usbkbd.h" />
+    <ClInclude Include="usb\usbmouse.h" />
+    <ClInclude Include="usb\usbroothubdes.h" />
+    <ClInclude Include="usb\usb_defs.h" />
+    <ClInclude Include="usb\uvc.h" />
+    <ClInclude Include="usb\xhci.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="arch\x86\bootsect.asm" />
+    <None Include="arch\x86\fat32bs.asm" />
+    <None Include="arch\x86\hdbs.asm" />
+    <None Include="arch\x86\mbr.asm" />
+    <None Include="arch\x86\newldr.asm" />
+    <None Include="arch\x86\ntfsbs.asm" />
+    <None Include="arch\x86\realinit.asm" />
+    <None Include="arch\x86\realinit.bin" />
+    <None Include="Authors.txt" />
+    <None Include="netcore\network.cfg" />
+    <None Include="README.md" />
+    <None Include="revise.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="arch\x86\mbr.txt" />
+    <Text Include="arch\x86\newboot.txt" />
+    <Text Include="doc\arm_port.txt" />
+    <Text Include="doc\block_cache.txt" />
+    <Text Include="doc\call_stack_trace.txt" />
+    <Text Include="doc\cfs_port.txt" />
+    <Text Include="doc\install_on_new_vhd.txt" />
+    <Text Include="doc\ip_hang.txt" />
+    <Text Include="doc\lock_ord.txt" />
+    <Text Include="doc\lwip_mt.txt" />
+    <Text Include="doc\newldr.txt" />
+    <Text Include="doc\printf.txt" />
+    <Text Include="doc\process_delete.txt" />
+    <Text Include="doc\rev_recd.txt" />
+    <Text Include="doc\rr_ptmalloc.txt" />
+    <Text Include="doc\pendissu.txt" />
+    <Text Include="doc\rwslock.txt" />
+    <Text Include="doc\syscfg.txt" />
+    <Text Include="doc\install.txt" />
+    <Text Include="doc\thread_lfm.txt" />
+    <Text Include="doc\todo.txt" />
+    <Text Include="doc\upgrade.txt" />
+    <Text Include="doc\vpncfg.txt" />
+    <Text Include="doc\vti_cfg.txt" />
+    <Text Include="doc\wait_queue.txt" />
+    <Text Include="drivers\x86\ahci_dev.txt" />
+    <Text Include="netcore\bug_oe.txt" />
+    <Text Include="netcore\cap\todo.txt" />
+    <Text Include="netcore\dhcp_srv\dhcp_ms.txt" />
+    <Text Include="netcore\dhcp_srv\jsnfmt.txt" />
+    <Text Include="netcore\init_desc.txt" />
+    <Text Include="netcore\ipsec\port.txt" />
+    <Text Include="netcore\pppox\cfgfmt.txt" />
+    <Text Include="netcore\pppox\readme.txt" />
+    <Text Include="network\rev_recd.txt" />
+    <Text Include="usb\usb.txt" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

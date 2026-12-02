@@ -1,0 +1,66 @@
+Pending issues:
+1. Deadlock risk in mutex object's timeout waiting,as follows:
+   1.1 Kernel thread's spinlock acquired in WaitingTimerHandler routine;
+   1.2 Mutex object's spinlock is acquired in WaitingTimerHandler->MutexTimeOutCallback;
+   1.3 So the lock order is illegal according lock_ord.txt;
+   1.4 But Release mutex's implementation,follows the lock order;
+   1.5 Suppose the scenario:
+     1.5.1 Timer handler invoked on CPU1,kernel thread's spinlock acquired;
+	 1.5.2 Mutex object's spinlock is acquired in ReleaseMutex, on CPU2;
+	 1.5.3 Then deadlock raise;
+   1.6 All source code in synobj.c file;
+2. Timeout waiting of synchrous objects may hugry to death,since the timeout waiting
+   routine will use the dwMillionSecond as timeout value again when retry;
+3. Race condition may exist in timer object,suppose the following scenario:
+   3.1 A timer is set by a thread,with data object to be manipulated in handler;
+   3.2 The thread will destroy the data object,so it calls CancelTimer to delete timer;
+   3.3 After cancelation of timer,the thread release data object;
+   3.4 In step 3.2,the timer handler may invoked in another CPU,this may lead
+       the accessing of destroyed data object;
+   3.5 Feasible solution?
+   ----CONFIRMED: SetTimer/CancelTimer routines and the procedure of timer object
+       processed all acquire system object's spinlock, the timer's builtin handler
+	   is also protected by this spinlock,so should no problem here.
+4. Race condition may exist in device handler's processing,when a new interrupt
+   object is added or removed from interrupt object list;
+5. Interrupt object should be released but not now in DisconnectInterrupt handler;
+6. SetEndOfFile routine may has bug, invoke it after write to file and close the 
+   file, will lead to file system crash. Use 'dir' command in root directory, will
+   display 'can not open directory of c:\'; --Solved(20260820)
+7. BUG_ON(mem_fbl.c, 417line) will be trigger when exit from a thread in shell, such
+   as when exit from network command;
+8. tcp/ip thread hang. From the diagnosing information as follows, the root cause
+   is that when there are too many packets that should be re-sent to tcpip thread
+   by itself to process, the mailbox is full and the thread is blocking on the
+   sending queue:
+   [sysdiag_view]kobjshow 23
+   Mailbox: id[3277], max_msg_num[4], curr_msg_num[0], gq_num[0], sq_num[0]
+   Mailbox: id[3267], max_msg_num[4], curr_msg_num[0], gq_num[0], sq_num[0]
+   Mailbox: id[3257], max_msg_num[4], curr_msg_num[0], gq_num[0], sq_num[0]
+   Mailbox: id[3247], max_msg_num[4], curr_msg_num[0], gq_num[0], sq_num[0]
+   Mailbox: id[3233], max_msg_num[4], curr_msg_num[0], gq_num[0], sq_num[0]
+   Mailbox: id[200], max_msg_num[4], curr_msg_num[0], gq_num[1], sq_num[0]
+     1st thread in getting queue: tty_server
+   Mailbox: id[100], max_msg_num[8], curr_msg_num[8], gq_num[0], sq_num[1]
+     1st thread in putting queue: tcpip_thread
+   We just enlarge the mailbox's size to avoid this issue, but it should
+   be erected in the future since the isssue will emerge again when broad
+   packets too much.
+   The mailbox's default size(TCPIP_MBOX_SIZE) is changed to 256 now.
+
+9. Physical NIC(in DELL) may hang when using FTP transfer big file to the PC,
+   network stack hang, NIC interrupt counter(showint, showgif x) is stall, and
+   all network functions stall. But ping itself(127.0.0.1) is OK, seems the
+   tcp/ip thread is OK; ou interrupt counter is 155?
+   -- this issue is pending, just introduce watch dog mechanism into e1000's
+      driver code to avoid it, maybe lead by the hardware malfunction, since
+	  the old DELL PC is elder than 10 years;
+
+10. When ping HelloX's HT2 interface's IP address from a Ubuntu VM on cloud for
+   a long time(more than 15 minutes), it may lead HelloX crash. The potential
+   issue may in icmp's implementation, especially the unreachable processing
+   path. The issue is pending to trouble shoot;
+
+
+
+
