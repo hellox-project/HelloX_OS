@@ -18,7 +18,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <mlayout.h>
 #include <stdio.h>
 #include <cst.h>
@@ -54,7 +54,11 @@
 static __forceinline __ADDR_T __GetFramePtr(void)
 {
 	__ADDR_T _ebp;
+#ifdef __GCC__
+	__asm__ __volatile__("movl %%ebp, %0" : "=r" (_ebp));
+#else
 	__asm { mov _ebp, ebp }
+#endif
 	return _ebp;
 }
 
@@ -105,7 +109,11 @@ static __declspec(noinline) __ADDR_T __GetFramePtr(void)
 static __forceinline __ADDR_T __GetStackPtr(void)
 {
 	__ADDR_T _esp;
+#ifdef __GCC__
+	__asm__ __volatile__("movl %%esp, %0" : "=r" (_esp));
+#else
 	__asm { mov _esp, esp }
+#endif
 	return _esp;
 }
 

@@ -41,7 +41,7 @@
 #ifndef __SA_H__
 #define __SA_H__
 
-#include <TYPES.H>
+#include <types.h>
 #include "util.h"
 #include "ipsec.h"
 

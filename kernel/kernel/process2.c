@@ -13,7 +13,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <types.h>

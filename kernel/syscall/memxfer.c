@@ -58,7 +58,7 @@
  * the system call run over.
  */
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "mlayout.h"
 #include "stdlib.h"
 #include "stdio.h"

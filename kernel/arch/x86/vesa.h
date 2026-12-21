@@ -19,7 +19,7 @@
 #ifndef __VESA_H__
 #define __VESA_H__
 
-#include "TYPES.H"
+#include "types.h"
 
 #pragma pack(push,1)
 

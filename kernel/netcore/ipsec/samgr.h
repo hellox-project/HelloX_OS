@@ -15,7 +15,7 @@
 #ifndef __SAMGR_H__
 #define __SAMGR_H__
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "sa.h"
 
 /* Default values of SA. */

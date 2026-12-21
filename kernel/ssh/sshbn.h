@@ -26,6 +26,18 @@
 #define BIGNUM_TOP_BIT   0x80000000UL
 #define BIGNUM_INT_BITS  32
 #define MUL_WORD(w1, w2) ((BignumDblInt)w1 * w2)
+#ifdef __GCC__
+#define DIVMOD_WORD(q, r, hi, lo, w) do { \
+	unsigned int _q = 0, _r = 0; \
+	unsigned int _lo = (lo), _hi = (hi), _w = (w); \
+	__asm__ __volatile__( \
+		"divl %4" \
+		: "=a" (_q), "=d" (_r) \
+		: "0" (_lo), "1" (_hi), "rm" (_w) \
+		: "cc"); \
+	(q) = _q; (r) = _r; \
+} while(0)
+#else
 #define DIVMOD_WORD(q, r, hi, lo, w) do { \
 	__asm mov edx, hi \
 	__asm mov eax, lo \
@@ -33,5 +45,6 @@
 	__asm mov r, edx \
 	__asm mov q, eax \
 } while(0)
+#endif
 
 #define BIGNUM_INT_BYTES (BIGNUM_INT_BITS / 8)

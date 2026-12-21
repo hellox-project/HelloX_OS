@@ -15,7 +15,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include "StdAfx.h"
+#include "stdafx.h"
 
 /* 
  * Exclusive operations for 64 bits integer, under
@@ -28,6 +28,23 @@
  */
 void LockedIncrement64(__u64* large_int)
 {
+#ifdef __GCC__
+	__asm__ __volatile__(
+		"1:					\n\t"
+		"movl	(%0),	%%eax	\n\t"
+		"movl	4(%0),	%%edx	\n\t"
+		"leal	1(%%eax),	%%ebx	\n\t"
+		"cmpl	$0xFFFFFFFF,	%%eax	\n\t"
+		"movl	%%edx,	%%ecx	\n\t"
+		"jne	2f			\n\t"
+		"leal	1(%%edx),	%%ecx	\n\t"
+		"2:					\n\t"
+		"lock cmpxchg8b (%0)	\n\t"
+		"jnz	1b			\n\t"
+		:
+		: "r" (large_int)
+		: "eax", "ebx", "ecx", "edx", "memory", "cc");
+#else
 	__asm {
 		mov esi, large_int
 		mov eax, dword ptr[esi]
@@ -40,10 +57,28 @@ void LockedIncrement64(__u64* large_int)
 		lock cmpxchg8b [esi]
 		jnz __AGAIN
 	}
+#endif
 }
 
 void LockedDecrement64(__u64* large_int)
 {
+#ifdef __GCC__
+	__asm__ __volatile__(
+		"1:					\n\t"
+		"movl	(%0),	%%eax	\n\t"
+		"movl	4(%0),	%%edx	\n\t"
+		"leal	-1(%%eax),	%%ebx	\n\t"
+		"cmpl	$0,		%%eax	\n\t"
+		"movl	%%edx,	%%ecx	\n\t"
+		"jne	2f			\n\t"
+		"leal	-1(%%edx),	%%ecx	\n\t"
+		"2:					\n\t"
+		"lock cmpxchg8b (%0)	\n\t"
+		"jnz	1b			\n\t"
+		:
+		: "r" (large_int)
+		: "eax", "ebx", "ecx", "edx", "memory", "cc");
+#else
 	__asm {
 		mov esi, large_int
 		mov eax, dword ptr[esi]
@@ -56,10 +91,26 @@ void LockedDecrement64(__u64* large_int)
 		lock cmpxchg8b[esi]
 		jnz __AGAIN
 	}
+#endif
 }
 
 void LockedGet64(__u64* dest, __u64* src)
 {
+#ifdef __GCC__
+	__asm__ __volatile__(
+		"1:					\n\t"
+		"movl	(%1),	%%eax	\n\t"
+		"movl	4(%1),	%%edx	\n\t"
+		"movl	%%eax,	%%ebx	\n\t"
+		"movl	%%edx,	%%ecx	\n\t"
+		"lock cmpxchg8b (%1)	\n\t"
+		"jnz	1b			\n\t"
+		"movl	%%ebx,	(%0)	\n\t"
+		"movl	%%ecx,	4(%0)	\n\t"
+		:
+		: "r" (dest), "r" (src)
+		: "eax", "ebx", "ecx", "edx", "memory", "cc");
+#else
 	__asm {
 		mov esi, src
 		mov eax, dword ptr[esi]
@@ -73,10 +124,24 @@ void LockedGet64(__u64* dest, __u64* src)
 		mov dword ptr[esi], ebx
 		mov dword ptr[esi + 4], ecx
 	}
+#endif
 }
 
 void LockedPut64(__u64* dest, __u64* src)
 {
+#ifdef __GCC__
+	__asm__ __volatile__(
+		"1:					\n\t"
+		"movl	(%0),	%%eax	\n\t"
+		"movl	4(%0),	%%edx	\n\t"
+		"movl	(%1),	%%ebx	\n\t"
+		"movl	4(%1),	%%ecx	\n\t"
+		"lock cmpxchg8b (%0)	\n\t"
+		"jnz	1b			\n\t"
+		:
+		: "r" (dest), "r" (src)
+		: "eax", "ebx", "ecx", "edx", "memory", "cc");
+#else
 	__asm {
 		mov esi, src
 		mov ebx, dword ptr[esi]
@@ -88,6 +153,7 @@ void LockedPut64(__u64* dest, __u64* src)
 		lock cmpxchg8b[esi]
 		jnz __AGAIN
 	}
+#endif
 }
 
 //
@@ -102,27 +168,17 @@ VOID u64Add(__U64* lpu64_1,__U64* lpu64_2,__U64* lpu64_result)
 
 #ifdef __I386__  //Use asmble language to accelate speed.
 #ifdef __GCC__
-	__asm__ __volatile__(
-			".code32				\n\t"
-			"pushl		%%eax		\n\t"
-			"pushl		%%ebx		\n\t"
-			"pushl		%%ecx		\n\t"
-			"pushl		%%edx		\n\t"
-			"movl	%1,		%%eax	\n\t"
-			"movl	%2,		%%ebx	\n\t"
-			"movl	%0,		%%ecx	\n\t"
-			"movl	(%%eax),	%%edx	\n\t"
-			"addl	(%%ebx),	%%edx	\n\t"
-			"movl	%%edx,		(%%ecx)	\n\t"
-			"movl	4(%%eax),	%%edx	\n\t"
-			"adcl	4(%%ebx),	%%edx	\n\t"
-			"movl	%%edx,		4(%%ecx)\n\t"
-			"popl	%%edx				\n\t"
-			"popl	%%ecx				\n\t"
-			"popl	%%ebx				\n\t"
-			"popl	%%eax				\n\t"
-			:"=r"(lpu64_result): "r"(lpu64_1), "r"(lpu64_2): "memory"
-	);
+	DWORD dwLow = 0, dwHigh = 0;
+
+	if((NULL == lpu64_1) || (NULL == lpu64_2) || (NULL == lpu64_result))
+	{
+		return;
+	}
+	dwLow = lpu64_1->dwLowPart + lpu64_2->dwLowPart;
+	dwHigh = lpu64_1->dwHighPart + lpu64_2->dwHighPart +
+		((dwLow < lpu64_1->dwLowPart) ? 1 : 0);
+	lpu64_result->dwLowPart  = dwLow;
+	lpu64_result->dwHighPart = dwHigh;
 #else
 	__asm{
 		push eax
@@ -166,27 +222,17 @@ VOID u64Sub(__U64* lpu64_1,__U64* lpu64_2,__U64* lpu64_result)
 
 #ifdef __I386__
 #ifdef __GCC__
-	__asm__ __volatile__(
-			".code32			\n\t"
-			"pushl	%%eax		\n\t"
-			"pushl	%%ebx		\n\t"
-			"pushl	%%ecx		\n\t"
-			"pushl	%%edx		\n\t"
-			"movl	%1,		%%eax	\n\t"
-			"movl	%2,		%%ebx	\n\t"
-			"movl	%0,		%%ecx	\n\t"
-			"movl	(%%eax),	%%edx	\n\t"
-			"subl	(%%ebx),	%%edx	\n\t"
-			"movl	%%edx,		(%%ecx)	\n\t"
-			"movl	4(%%eax),	%%edx	\n\t"
-			"sbbl	4(%%ebx),	%%edx	\n\t"
-			"movl	%%edx,		4(%%ecx)\n\t"
-			"popl	%%edx				\n\t"
-			"popl	%%ecx				\n\t"
-			"popl	%%ebx				\n\t"
-			"popl	%%eax				\n\t"
-			:"=r"(lpu64_result) :"r"(lpu64_1), "r"(lpu64_2): "memory"
-			);
+	DWORD dwLow = 0, dwHigh = 0;
+
+	if((NULL == lpu64_1) || (NULL == lpu64_2) || (NULL == lpu64_result))
+	{
+		return;
+	}
+	dwLow = lpu64_1->dwLowPart - lpu64_2->dwLowPart;
+	dwHigh = lpu64_1->dwHighPart - lpu64_2->dwHighPart -
+		((lpu64_1->dwLowPart < lpu64_2->dwLowPart) ? 1 : 0);
+	lpu64_result->dwLowPart  = dwLow;
+	lpu64_result->dwHighPart = dwHigh;
 #else
 	__asm{
         push eax
@@ -344,55 +390,64 @@ VOID u64Div(__U64* lpu64_1,__U64* lpu64_2,__U64* lpResult,__U64* lpRemainder)
 {
 #ifdef __I386__
 #ifdef __GCC__
-__asm__ __volatile__ (
-			".code32						\n\t"
-			"pushl					%%eax	\n\t"
-			"pushl					%%ebx	\n\t"
-			"pushl					%%ecx	\n\t"
-			"pushl					%%edx	\n\t"
-			"pushl					%%esi	\n\t"
-			"pushl 					%%edi	\n\t"
-			"pushl					%%ebp	\n\t"
-			"movl 0x08(%%ebp),		%%esi	\n\t"
-			"movl (%%esi),			%%eax	\n\t"
-			"movl 0x04(%%esi),		%%edx	\n\t"
-			"movl 0x0c(%%ebp),		%%esi	\n\t"
-			"movl (%%esi),			%%ebx	\n\t"
-			"movl 0x04(%%esi),		%%ecx	\n\t"
-			"xorl %%esi,			%%esi	\n\t"
-			"xorl %%edi,			%%edi	\n\t"
-			"movl $64,				%%ebp	\n\t"
-			"_1_BEGIN:						\n\t"
-			"shll	$1,				%%eax	\n\t"
-			"rcll	$1,				%%edx	\n\t"
-			"rcll	$1,				%%edi	\n\t"
-			"rcll	$1,				%%esi	\n\t"
-			"cmpl	%%ecx,			%%esi	\n\t"
-			"ja		__GOESINTO				\n\t"
-			"ja		__TRYNEXT				\n\t"
-			"cmpl 	%%ebx,			%%edi	\n\t"
-			"jb __TRYNEXT					\n\t"
-			"__GOESINTO:					\n\t"
-			"subl 	%%ebx,			%%edi	\n\t"
-			"sbbl 	%%ecx,			%%esi	\n\t"
-			"incl 	%%eax					\n\t"
-			"__TRYNEXT:						\n\t"
-			"decl 	%%ebp					\n\t"
-			"jne _1_BEGIN					\n\t"
-			"popl %%ebp						\n\t"
-			"movl 0x10(%%ebp),		%%ebx	\n\t"
-			"movl %%eax,				(%%ebx)	\n\t"
-			"movl %%edx,			0x04(%%ebx)	\n\t"
-			"movl 0x14(%%ebp),		%%ebx		\n\t"
-			"movl %%edi,			(%%ebx)		\n\t"
-			"movl %%esi,			0x04(%%ebx)	\n\t"
-			"popl %%edi		\n\t"
-			"popl %%esi		\n\t"
-			"popl %%edx		\n\t"
-			"popl %%ecx		\n\t"
-			"popl %%ebx		\n\t"
-			"popl %%eax		\n\t"
-			:::"memory");
+	DWORD dwDividendHi = 0, dwDividendLo = 0;
+	DWORD dwDivisorHi = 0, dwDivisorLo = 0;
+	DWORD dwQuotHi = 0, dwQuotLo = 0;
+	DWORD dwRemHi = 0, dwRemLo = 0;
+	DWORD dwTmp = 0;
+	int i = 0;
+
+	if((NULL == lpu64_1) || (NULL == lpu64_2) ||
+	   (NULL == lpResult) || (NULL == lpRemainder))
+	{
+		return;
+	}
+
+	dwDividendHi = lpu64_1->dwHighPart;
+	dwDividendLo = lpu64_1->dwLowPart;
+	dwDivisorHi  = lpu64_2->dwHighPart;
+	dwDivisorLo  = lpu64_2->dwLowPart;
+
+	if((0 == dwDivisorHi) && (0 == dwDivisorLo))
+	{
+		lpResult->dwHighPart = 0xFFFFFFFF;
+		lpResult->dwLowPart  = 0xFFFFFFFF;
+		lpRemainder->dwHighPart = 0;
+		lpRemainder->dwLowPart  = 0;
+		return;
+	}
+
+	for(i = 63; i >= 0; i --)
+	{
+		dwRemHi = (dwRemHi << 1) | (dwRemLo >> 31);
+		dwRemLo = dwRemLo << 1;
+		if(i >= 32)
+		{
+			dwRemLo |= (dwDividendHi >> (i - 32)) & 0x01;
+		}
+		else
+		{
+			dwRemLo |= (dwDividendLo >> i) & 0x01;
+		}
+
+		dwQuotHi = (dwQuotHi << 1) | (dwQuotLo >> 31);
+		dwQuotLo = dwQuotLo << 1;
+
+		if((dwRemHi > dwDivisorHi) ||
+		   ((dwRemHi == dwDivisorHi) && (dwRemLo >= dwDivisorLo)))
+		{
+			dwTmp = dwRemLo;
+			dwRemLo = dwRemLo - dwDivisorLo;
+			dwRemHi = dwRemHi - dwDivisorHi - ((dwTmp < dwDivisorLo) ? 1 : 0);
+			dwQuotLo |= 0x01;
+		}
+	}
+
+	lpResult->dwHighPart = dwQuotHi;
+	lpResult->dwLowPart  = dwQuotLo;
+	lpRemainder->dwHighPart = dwRemHi;
+	lpRemainder->dwLowPart  = dwRemLo;
+	return;
 #else
 	__asm
 	{

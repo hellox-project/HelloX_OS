@@ -17,7 +17,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -711,7 +711,7 @@ static BOOL __BroadcastHandler()
  * current genif. It's just invokes the child
  * genif's destructor routine one by one.
  */
-static BOOL UnloadChildGenif(__GENERIC_NETIF* pGenif)
+BOOL UnloadChildGenif(__GENERIC_NETIF* pGenif)
 {
 	BOOL bResult = FALSE;
 	__GENERIC_NETIF* pChild = NULL;

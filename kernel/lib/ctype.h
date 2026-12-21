@@ -40,7 +40,11 @@
 #ifndef _CTYPE_H_
 #define _CTYPE_H_
 
+#ifdef __GCC__
+#define __only_inline static __inline
+#else
 #define __only_inline __inline
+#endif
 
 /* Maximal number of ctype array. */
 #define CTYPE_NUM_CHARS 256
@@ -65,7 +69,7 @@ extern const char	*_ctype_;
 extern const short	*_tolower_tab_;
 extern const short	*_toupper_tab_;
 
-#if defined(__GNUC__) || defined(_ANSI_LIBRARY)
+#if defined(_ANSI_LIBRARY)
 int	isalnum(int);
 int	isalpha(int);
 int	iscntrl(int);

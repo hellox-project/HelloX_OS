@@ -18,7 +18,7 @@
 #ifndef __IPSECCMD_H__
 #define __IPSECCMD_H__
 
-#include "SHELL.H"
+#include "shell.h"
 
 /* Maximal key length, 16 bytes. */
 #define IPSEC_KEY_MAX_LENGTH 32

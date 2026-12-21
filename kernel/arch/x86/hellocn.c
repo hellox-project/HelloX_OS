@@ -12,7 +12,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <arch.h>
 #include <console.h>
 #include <stdio.h>
@@ -55,6 +55,8 @@ INT_HANDLER SetGeneralIntHandler(__GENERAL_INTERRUPT_HANDLER TimerHandler)
 
 #ifndef __GCC__
 __declspec(naked)
+#else
+__attribute__((noinline))
 #endif
 
 VOID WriteByteToPort(UCHAR byte,WORD wPort)
@@ -90,6 +92,8 @@ VOID WriteByteToPort(UCHAR byte,WORD wPort)
 
 #ifndef __GCC__
 __declspec(naked)
+#else
+__attribute__((noinline))
 #endif
 
 VOID ReadByteStringFromPort(LPVOID lpBuffer,DWORD dwBufLen,WORD wPort)
@@ -138,6 +142,8 @@ VOID ReadByteStringFromPort(LPVOID lpBuffer,DWORD dwBufLen,WORD wPort)
 
 #ifndef __GCC__
 __declspec(naked)
+#else
+__attribute__((noinline))
 #endif
 VOID WriteByteStringToPort(LPVOID lpBuffer,DWORD dwBufLen,WORD wPort)
 {
@@ -182,6 +188,8 @@ VOID WriteByteStringToPort(LPVOID lpBuffer,DWORD dwBufLen,WORD wPort)
 
 #ifndef __GCC__
 __declspec(naked)
+#else
+__attribute__((noinline))
 #endif
 
  VOID ReadWordFromPort(WORD* pWord,WORD wPort)
@@ -222,6 +230,8 @@ __declspec(naked)
 
 #ifndef __GCC__
 __declspec(naked)
+#else
+__attribute__((noinline))
 #endif
 
  VOID WriteWordToPort(WORD w1,WORD w2)
@@ -256,6 +266,8 @@ __declspec(naked)
 
 #ifndef __GCC__
 __declspec(naked)
+#else
+__attribute__((noinline))
 #endif
 
  VOID ReadWordStringFromPort(LPVOID p1,DWORD d1,WORD w1)
@@ -304,6 +316,8 @@ __declspec(naked)
 
 #ifndef __GCC__
 __declspec(naked)
+#else
+__attribute__((noinline))
 #endif
 
  VOID WriteWordStringToPort(LPVOID p1,DWORD d1,WORD w1)

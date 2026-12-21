@@ -1,5 +1,5 @@
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "string.h"
 
 /*
@@ -131,13 +131,11 @@ void *memmove(void *dst,const void *src,int n)
      { 
          while(n--) 
              *(dp++) = *(sp++);
-         *dp = '\0';
      }
      else if(sp<dp) //Overlaped.
      {
 		 sp += n; 
          dp += n; 
-         *dp = '\0'; 
          while(n--)
             *(--dp) = *(--sp); 
      }

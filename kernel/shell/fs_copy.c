@@ -13,7 +13,7 @@
 //    Extra comment             : 
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <kapi.h>
 #include <string.h>
 #include <stdio.h>

@@ -16,7 +16,7 @@
 #define __SYSINFO_H__
 
 /* For standard types. */
-#include "TYPES.H"
+#include "types.h"
 
 /* 
  * System info structure,all members are 

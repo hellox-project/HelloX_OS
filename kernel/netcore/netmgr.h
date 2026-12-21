@@ -21,7 +21,7 @@
 #define __NETMGR_H__
 
 /* For HelloX common types. */
-#include <StdAfx.h>
+#include <stdafx.h>
 #include "genif.h"
 
 /* Genif configure type. */

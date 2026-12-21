@@ -16,6 +16,10 @@
 #ifndef __OE_PRO_H__
 #define __OE_PRO_H__
 
+/* Forward declaration,avoid the 'declared inside parameter list'
+ * issue when this header is included before netmgr.h. */
+struct tag__NETWORK_PROTOCOL;
+
 #define PPPOE_PROTOCOL_NAME "PPP_over_Ethernet"
 
 /* Ethernet frame type of PPPoE discovery. */

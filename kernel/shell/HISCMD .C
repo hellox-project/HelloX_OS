@@ -12,8 +12,8 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include "..\include\StdAfx.h"
-#include "..\INCLUDE\KAPI.H"
+#include "../include/stdafx.h"
+#include "../include/kapi.h"
 #include "shell.h"
 
 typedef struct tag__HISTORY_CMD_INFO

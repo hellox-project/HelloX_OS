@@ -11,7 +11,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include "StdAfx.h"
+#include "stdafx.h"
 
 #ifdef __STM32__
 #include <stm32f10x.h>                       /* STM32F10x definitions         */

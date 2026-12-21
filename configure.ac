@@ -17,7 +17,8 @@ AC_SUBST(cflags, $cflags)
 #AC_DEFINE(_GCC_, [true], "GCC")
 
 AC_CONFIG_SRCDIR([gui/CTRL/bmpbtn.cpp])
-AC_CONFIG_HEADERS([kernel/config.h])
+AC_CONFIG_HEADERS([kernel/config.h],
+                  [echo '#include "config/config.h"' >> kernel/config.h])
 
 AC_USE_SYSTEM_EXTENSIONS
 
@@ -117,11 +118,22 @@ AC_CONFIG_FILES([kernel/kernel/Makefile
                  kernel/kapi/Makefile
                  kernel/kthread/Makefile
                  kernel/network/Makefile
+                 kernel/syscall/Makefile
                  kernel/osentry/Makefile
                  kernel/shell/Makefile
                  kernel/lib/Makefile
+                 kernel/usb/Makefile
+                 kernel/netcore/Makefile
+                 kernel/ssh/Makefile
                  kernel/user/Makefile
+                 kernel/appldr/Makefile
                  kernel/drivers/x86/Makefile
                  kernel/arch/x86/Makefile
                  kernel/Makefile])
+
+# The kernel sources include "config.h" expecting the checked-in kernel
+# configuration (kernel/config/config.h),but the autoheader-generated
+# kernel/config.h shadows it on the include path. The AC_CONFIG_HEADERS
+# command hook above appends an include of the real configuration each
+# time the header is (re)generated.
 AC_OUTPUT

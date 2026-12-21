@@ -5,7 +5,7 @@ del miniker.bin
 del bootsect
 del newldr.bin
 nasm -f bin ..\arch\x86\miniker.asm -o miniker.bin
-nasm -f bin ..\arch\x86\realinit.asm -o realinit.bin
+nasm -f bin -DHX_USE_NEW_LOADER ..\arch\x86\realinit.asm -o realinit.bin
 nasm -f bin ..\arch\x86\fat32bs.asm -o bootsect
 nasm -f bin ..\arch\x86\newldr.asm -o newldr.bin
 

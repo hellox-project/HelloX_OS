@@ -13,7 +13,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <mlayout.h>
 #include <pmdesc.h>
 

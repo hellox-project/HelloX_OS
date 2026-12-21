@@ -18,7 +18,7 @@
 #ifndef __IPRTE_H__
 #define __IPRTE_H__
 
-#include "TYPES.H"
+#include "types.h"
 #include "lwip/ip_addr.h"
 #include "genif.h"
 

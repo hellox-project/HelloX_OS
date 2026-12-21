@@ -17,6 +17,15 @@
 //Only available when the EHCI is enabled.
 #ifdef CONFIG_USB_EHCI
 
+#ifdef __GCC__
+#ifndef __aligned
+#define __aligned(x) __attribute__((aligned(x)))
+#endif
+#endif
+
+//Forward declarations,used through pointers only.
+struct QH;
+
 //Entry point of low level initialization and stop.
 int _ehci_usb_lowlevel_init(int index, enum usb_init_type init, void **controller);
 int _ehci_usb_lowlevel_stop(int index);
@@ -141,10 +150,12 @@ struct ehci_hcor {
 #define STS_ASS		(1 << 15)
 #define	STS_PSS		(1 << 14)
 #define STS_HALT	(1 << 12)
+#define STS_IAA     (1 << 5)
 	uint32_t or_usbintr;
 #define INTR_UE         (1 << 0)                /* USB interrupt enable */
 #define INTR_UEE        (1 << 1)                /* USB error interrupt enable */
 #define INTR_PCE        (1 << 2)                /* Port change detect enable */
+#define INTR_FLR        (1 << 3)                /* Frame list rollover. */
 #define INTR_SEE        (1 << 4)                /* system error enable */
 #define INTR_AAE        (1 << 5)                /* Interrupt on async adavance enable */
 	uint32_t or_frindex;

@@ -13,7 +13,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include "ktmgr.h"
 #include "commobj.h"
 #include "dim.h"

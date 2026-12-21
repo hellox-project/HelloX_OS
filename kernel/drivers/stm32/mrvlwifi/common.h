@@ -2,7 +2,7 @@
 #define __COMMON__H__
 
 #ifndef __STDAFX_H__
-#include "StdAfx.h"
+#include "stdafx.h"
 #endif
 
 #include "string.h"

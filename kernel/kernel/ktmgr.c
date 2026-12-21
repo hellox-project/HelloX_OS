@@ -14,7 +14,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "mlayout.h"
 #include "stdio.h"
 #include "types.h"
@@ -765,9 +765,13 @@ static void __ScheduleFromProc(__KERNEL_THREAD_CONTEXT* pContext)
 {
 	unsigned long ulFlags;
 	__DISABLE_LOCAL_INTERRUPT(ulFlags);
+#ifdef __GCC__
+	__asm__ __volatile__("int $0x80" : : :"memory");
+#else
 	__asm {
 		int 0x80
 	}
+#endif
 	__RESTORE_LOCAL_INTERRUPT(ulFlags);
 }
 

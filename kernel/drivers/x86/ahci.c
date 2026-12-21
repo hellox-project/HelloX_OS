@@ -39,11 +39,11 @@
  * 10. Init storage device if it is.
  */
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <PCI_DRV.H>
+#include <pci_drv.h>
 
 #include "ahcidef.h"
 #include "ahci.h"
@@ -155,9 +155,9 @@ static BOOL __ahci_int_handler(LPVOID lpESP, LPVOID lpParam)
 			 */
 			if (pPort->is & AHCI_PxINT_DHRS)
 			{
+				/* DMA setup FIS received,only indicates that
+				 * the DMA transfer is started,NOT completion. */
 				pPort->is &= AHCI_PxINT_DHRS;
-				__int_handler_dhrs(pPortObject);
-				//pPort->is &= AHCI_PxINT_DHRS;
 				pPortObject->int_dhrs_raised++;
 			}
 			if (pPort->is & AHCI_PxINT_PSS)
@@ -169,8 +169,10 @@ static BOOL __ahci_int_handler(LPVOID lpESP, LPVOID lpParam)
 			}
 			if (pPort->is & AHCI_PxINT_DSS)
 			{
+				/* D2H register FIS received,this is the real
+				 * completion event of a non-NCQ command. */
 				pPort->is &= AHCI_PxINT_DSS;
-				__int_handler_dss(pPortObject);
+				__int_handler_dhrs(pPortObject);
 				//pPort->is &= AHCI_PxINT_DSS;
 				pPortObject->int_dss_raised++;
 			}

@@ -18,7 +18,7 @@
 #define __APIC_H__
 
 #include <config.h>
-#include <TYPES.H>
+#include <types.h>
 #include <stdint.h>
 #include <smp.h>
 

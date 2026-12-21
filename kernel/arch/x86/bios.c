@@ -13,7 +13,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "bios.h"
 #include "stdio.h"
 
@@ -36,26 +36,27 @@ static BOOL __BIOSReadSector(int nHdNum,DWORD nStartSector,DWORD nSectorNum,BYTE
 	__DISABLE_LOCAL_INTERRUPT(ulFlags);
 
 #ifdef __GCC__
-	__asm__ (
+	{
+		DWORD dwService = BIOS_SERVICE_READSECTOR;
+		DWORD dwHdNum   = (DWORD)nHdNum;
+		DWORD dwStart   = nStartSector;
+		DWORD dwNum     = nSectorNum;
+		DWORD dwEntry   = BIOS_ENTRY_ADDR;
+
+		__asm__ __volatile__ (
 			".code32		\n\t"
-			"pushl %%ecx                        \n\t"
-			"pushl %%edx                        \n\t"
-			"pushl %%esi                        \n\t"
-			"pushl %%ebx                        \n\t"
 			"movl %0,	%%eax    				\n\t"
 			"movl %1,	%%ecx           		\n\t"
 			"movl %2,	%%edx           		\n\t"
 			"movl %3,	%%esi           		\n\t"
 			"movl %4,	%%ebx           		\n\t"
 			"calll %%ebx				        \n\t"
-			"popl %%ebx                         \n\t"
-			"popl %%esi                         \n\t"
-			"popl %%edx                         \n\t"
-			"popl %%ecx                         \n\t"
 			:
-			:"r"(BIOS_SERVICE_READSECTOR),"r"(nHdNum),
-			 "r"(nStartSector),"r"(nSectorNum),"r"(BIOS_ENTRY_ADDR)
+			:"m"(dwService),"m"(dwHdNum),
+			 "m"(dwStart),"m"(dwNum),"m"(dwEntry)
+			:"eax","ecx","edx","esi","ebx","memory"
 			);
+	}
 
 	__asm__ goto (
 	    "cmpl $0x00,	%%eax   				\n\t"
@@ -155,25 +156,26 @@ static BOOL __BIOSWriteSector(int nHdNum,DWORD nStartSector,DWORD nSectorNum,BYT
 	__DISABLE_LOCAL_INTERRUPT(ulFlags);
 
 #ifdef __GCC__
-	__asm__ (
-	"pushl %%ecx              \n\t"
-	"pushl %%edx              \n\t"
-	"pushl %%esi              \n\t"
-	"pushl %%ebx              \n\t"
-	"movl %0, 	%%eax     	  \n\t"
-	"movl %1,	%%ecx         \n\t"
-	"movl %2,	%%edx         \n\t"
-	"movl %3,	%%esi         \n\t"
-	"movl %4,	%%ebx         \n\t"
-	"call %%ebx          	  \n\t"
-	"popl %%ebx               \n\t"
-	"popl %%esi               \n\t"
-	"popl %%edx               \n\t"
-	"popl %%ecx               \n\t"
-	:
-	:"r"(BIOS_SERVICE_WRITESECTOR), "r"(nHdNum), "r"(nStartSector),
-	 "r"(nSectorNum),"r"(BIOS_ENTRY_ADDR)
-	);
+	{
+		DWORD dwService = BIOS_SERVICE_WRITESECTOR;
+		DWORD dwHdNum   = (DWORD)nHdNum;
+		DWORD dwStart   = nStartSector;
+		DWORD dwNum     = nSectorNum;
+		DWORD dwEntry   = BIOS_ENTRY_ADDR;
+
+		__asm__ __volatile__ (
+		"movl %0, 	%%eax     	  \n\t"
+		"movl %1,	%%ecx         \n\t"
+		"movl %2,	%%edx         \n\t"
+		"movl %3,	%%esi         \n\t"
+		"movl %4,	%%ebx         \n\t"
+		"call %%ebx          	  \n\t"
+		:
+		:"m"(dwService), "m"(dwHdNum), "m"(dwStart),
+		 "m"(dwNum),"m"(dwEntry)
+		:"eax","ecx","edx","esi","ebx","memory"
+		);
+	}
 
 
 	__asm__ goto (

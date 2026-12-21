@@ -13,7 +13,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -119,6 +119,25 @@ static unsigned long __log_background_thread(LPVOID pData)
 	/* Open the logging file. */
 	log_file = CreateFile(log_file_name, //LOG_FILE_PATHNAME, 
 		FILE_ACCESS_READWRITE | FILE_OPEN_ALWAYS, 0, NULL);
+	/* 
+	 * The file system can be mounted asynchronously by some storage
+	 * drivers(AHCI/SATA,for example),so retry for a while before
+	 * giving up,else the logging service will be unavailable in
+	 * such systems.
+	 */
+	{
+		int retry = 0;
+		while ((NULL == log_file) && (retry < 100))
+		{
+			/* Block the current thread to give the storage driver's
+			 * background thread chance to mount the volume. */
+			KernelThreadManager.Sleep(
+				(__COMMON_OBJECT*)&KernelThreadManager, 50);
+			log_file = CreateFile(log_file_name,
+				FILE_ACCESS_READWRITE | FILE_OPEN_ALWAYS, 0, NULL);
+			retry++;
+		}
+	}
 	if (NULL == log_file)
 	{
 		/* Could not open log file, exit thread. */

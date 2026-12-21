@@ -42,7 +42,7 @@
 #ifndef __SHA_H__
 #define __SHA_H__
 
-#include <TYPES.H>
+#include <types.h>
 
   /*
    * !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

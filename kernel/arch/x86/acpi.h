@@ -18,7 +18,7 @@
 #define __ACPI_H__
 
 #include "config.h"
-#include "TYPES.H" /* For basic types. */
+#include "types.h" /* For basic types. */
 #include "stdint.h"
 
 /*

@@ -13,7 +13,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "types.h"
 #include "commobj.h"
 #include "ktmgr.h"
@@ -174,7 +174,7 @@ static DWORD kWaitForEventObject(__COMMON_OBJECT*);
 static DWORD kSetEvent(__COMMON_OBJECT*);
 static DWORD kResetEvent(__COMMON_OBJECT*);
 static DWORD kWaitForEventObjectEx(__COMMON_OBJECT*,DWORD);
-static DWORD PulseEvent(__COMMON_OBJECT*);
+static DWORD kPulseEvent(__COMMON_OBJECT*);
 
 //---------------------------------------------------------------------------------
 //
@@ -212,7 +212,7 @@ BOOL EventInitialize(__COMMON_OBJECT* lpThis)
 	lpEvent->dwEventStatus = EVENT_STATUS_OCCUPIED;
 	lpEvent->SetEvent = kSetEvent;
 	lpEvent->ResetEvent = kResetEvent;
-	lpEvent->PulseEvent = PulseEvent;
+	lpEvent->PulseEvent = kPulseEvent;
 	lpEvent->WaitForThisObjectEx = kWaitForEventObjectEx;
 	lpEvent->WaitForThisObject = kWaitForEventObject;
 #if defined(__CFG_SYS_SMP)
@@ -282,7 +282,7 @@ BOOL EventUninitialize(__COMMON_OBJECT* lpThis)
  * PulseEvent,it as the combination of SetEvent and ResetEvent in
  * atomic,the previous status will be retuned.
  */
-static DWORD PulseEvent(__COMMON_OBJECT* lpThis)
+static DWORD kPulseEvent(__COMMON_OBJECT* lpThis)
 {
 	DWORD                     dwPreviousStatus = EVENT_STATUS_OCCUPIED;
 	__EVENT*                  lpEvent = NULL;

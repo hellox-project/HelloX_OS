@@ -13,7 +13,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -448,7 +448,7 @@ static int GetProcessorNum()
 }
 
 /* Get a CPU id that new created kernel thread will be put on. */
-static unsigned int GetScheduleCPU()
+unsigned int GetScheduleCPU()
 {
 	static unsigned int cpuRound = 0;
 	unsigned int processorID = 0;

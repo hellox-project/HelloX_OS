@@ -74,7 +74,7 @@
 #ifndef __BLKCACHE_H__
 #define __BLKCACHE_H__
 
-#include "TYPES.H"
+#include "types.h"
 #include "iomgr.h"
 
  /* ==================================================================

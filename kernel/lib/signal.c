@@ -16,7 +16,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stddef.h>
 #include <kapi.h>
 #include <pthread.h>

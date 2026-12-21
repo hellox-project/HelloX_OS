@@ -22,6 +22,18 @@
 //Debugging facility.
 #define __func__  __FUNCTION__
 
+#ifdef __GCC__
+#define debug_cond(cond, fmt, ...)			\
+	do {						\
+		if (cond)				\
+			_hx_printf(fmt, ##__VA_ARGS__);	\
+										} while (0)
+
+#define _rtl8111_debug(fmt, ...)			\
+	do { \
+	debug_cond(__RTL8111_DEBUG__, fmt, ##__VA_ARGS__); \
+		}while(0)
+#else
 #define debug_cond(cond, fmt, ...)			\
 	do {						\
 		if (cond)				\
@@ -32,6 +44,7 @@
 	do { \
 	debug_cond(__RTL8111_DEBUG__, fmt, __VA_ARGS__); \
 		}while(0)
+#endif
 
 #if __RTL8111_DEBUG__
 #define assert(expr) \

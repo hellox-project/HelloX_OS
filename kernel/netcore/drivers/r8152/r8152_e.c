@@ -14,7 +14,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <KAPI.H>
+#include <kapi.h>
 #include <stdlib.h>
 #include <errno.h>
 #include <stdio.h>

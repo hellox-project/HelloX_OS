@@ -8,7 +8,7 @@
 * SPDX-License-Identifier:	GPL-2.0
 */
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <byteord.h>

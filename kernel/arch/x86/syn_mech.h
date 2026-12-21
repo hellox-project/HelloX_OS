@@ -64,7 +64,15 @@
 #define __RESTORE_LOCAL_INTERRUPT(dwFlags) __LEAVE_CRITICAL_SECTION_UP(NULL,dwFlags)
 
 /* Enable local CPU's interrupt flag. */
-#define __ENABLE_LOCAL_INTERRUPT() __asm{ sti } 
+#ifdef __I386__
+#ifdef __GCC__
+	#define __ENABLE_LOCAL_INTERRUPT() __asm__("sti" : : :"memory")
+#else
+	#define __ENABLE_LOCAL_INTERRUPT() __asm{ sti }
+#endif
+#else
+	#define __ENABLE_LOCAL_INTERRUPT()
+#endif
 
 /*
  * Unified critical section operation macros,they actually refer 
@@ -110,10 +118,17 @@
 /* Flash TLB entry,specified by the virtual address. */
 #if defined(__I386__)
 #if defined(__CFG_SYS_VMM)
+#ifdef __GCC__
+#define __FLUSH_PAGE_TLB(mem_ptr) \
+{ \
+__asm__ __volatile__("invlpg %0" : : "m" (*(volatile unsigned char*)(mem_ptr)) : "memory"); \
+}
+#else
 #define __FLUSH_PAGE_TLB(mem_ptr) \
 { \
 __asm invlpg mem_ptr \
 }
+#endif
 #else
 #define __FLUSH_PAGE_TLB(ptr)
 #endif //__CFG_SYS_VMM
@@ -194,28 +209,39 @@ __inline void __ATOMIC_INIT(__atomic_t* atomic)
 /* Atomic increase. */
 __inline void __ATOMIC_INCREASE(__atomic_t* atomic)
 {
+#ifdef __GCC__
+	__asm__ __volatile__("lock incl %0" : : "m" (*atomic) : "memory");
+#else
 	__asm {
 		push eax
 		mov eax,atomic
 		lock inc dword ptr [eax]
 		pop eax
 	}
+#endif
 }
 
 /* Atomic decrease. */
 __inline void __ATOMIC_DECREASE(__atomic_t* atomic)
 {
+#ifdef __GCC__
+	__asm__ __volatile__("lock decl %0" : : "m" (*atomic) : "memory");
+#else
 	__asm {
 		push eax
 		mov eax,atomic
 		lock dec dword ptr [eax]
 		pop eax
 	}
+#endif
 }
 
 /* Add a value to atomic integer. */
 __inline void __ATOMIC_ADD(__atomic_t* atomic, unsigned int toadd)
 {
+#ifdef __GCC__
+	__asm__ __volatile__("lock addl %1, %0" : "+m" (*atomic) : "ir" (toadd) : "memory");
+#else
 	__asm {
 		push eax
 		push ebx
@@ -225,11 +251,15 @@ __inline void __ATOMIC_ADD(__atomic_t* atomic, unsigned int toadd)
 		pop ebx
 		pop eax
 	}
+#endif
 }
 
 /* Minus from atomic. */
 __inline void __ATOMIC_MINUS(__atomic_t* atomic, unsigned int tominus)
 {
+#ifdef __GCC__
+	__asm__ __volatile__("lock subl %1, %0" : "+m" (*atomic) : "ir" (tominus) : "memory");
+#else
 	__asm {
 		push eax
 		push ebx
@@ -239,11 +269,18 @@ __inline void __ATOMIC_MINUS(__atomic_t* atomic, unsigned int tominus)
 		pop ebx
 		pop eax
 	}
+#endif
 }
 
 /* Set the given value to atomic,and return the atomic's old value. */
 __inline __atomic_t __ATOMIC_SET(__atomic_t* atomic, unsigned int new_val)
 {
+#ifdef __GCC__
+	__atomic_t old_val = 0;
+	__asm__ __volatile__("xchgl %1, %0" : "+r" (new_val), "+m" (*atomic) : : "memory");
+	old_val = new_val;
+	return old_val;
+#else
 	volatile unsigned int old_val = 0;
 	__asm {
 		push eax
@@ -256,6 +293,7 @@ __inline __atomic_t __ATOMIC_SET(__atomic_t* atomic, unsigned int new_val)
 		pop eax
 	}
 	return old_val;
+#endif
 }
 
 //Atomic operations.

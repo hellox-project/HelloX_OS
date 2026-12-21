@@ -1,6 +1,6 @@
 //Implementation of stat routine.
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <kapi.h>
 #include <sys/stat.h>
 

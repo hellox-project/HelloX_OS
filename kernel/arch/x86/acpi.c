@@ -14,7 +14,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
@@ -58,6 +58,13 @@ static int GetLogicalCPUBits(int core_bits)
 	* Get count field from EBX,which represents the maximal
 	* logical CPU number in a chip.
 	*/
+#ifdef __GCC__
+	{
+		uint32_t _eax = 0x01, _ecx = 0, _edx = 0;
+		__asm__ __volatile__("cpuid"
+			: "+a" (_eax), "=b" (count), "+c" (_ecx), "=d" (_edx));
+	}
+#else
 	__asm {
 		push eax
 		push ebx
@@ -72,6 +79,7 @@ static int GetLogicalCPUBits(int core_bits)
 		pop ebx
 		pop eax
 	}
+#endif
 	count >>= 16;
 	count &= 0xFF;
 
@@ -97,6 +105,14 @@ static int GetCoreBits()
 	 * Get maximal core number in chip,which represents the maximal
 	 * core number in a chip package.
 	 */
+#ifdef __GCC__
+	{
+		uint32_t _eax = 0x04, _ebx = 0, _ecx = 0, _edx = 0;
+		__asm__ __volatile__("cpuid"
+			: "+a" (_eax), "=b" (_ebx), "+c" (_ecx), "=d" (_edx));
+		count = _eax;
+	}
+#else
 	__asm {
 		push eax
 		push ebx
@@ -111,6 +127,7 @@ static int GetCoreBits()
 		pop ebx
 		pop eax
 	}
+#endif
 	count >>= 26;
 	count &= 0x3F;
 

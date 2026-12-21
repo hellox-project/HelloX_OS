@@ -14,7 +14,7 @@
 //***********************************************************************/
 
 #ifndef __STDAFX_H__
-#include <StdAfx.h>
+#include <stdafx.h>
 #endif
 
 #include "shell.h"

@@ -1,7 +1,7 @@
 //LED driver souce code,written by garry.xin in May 10,2014.
 #include <stm32f10x.h>
 #ifndef __STDAFX_H__
-#include "..\..\include\kapi.h"
+#include "../../include/kapi.h"
 #endif
 
 #ifndef __LED_H__

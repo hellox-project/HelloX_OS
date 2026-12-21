@@ -15,9 +15,9 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdio.h>
-#include <cJSON/cJSON.h>
+#include <cjson/cjson.h>
 
 #include "lwip/inet.h"
 #include "lwip/netif.h"

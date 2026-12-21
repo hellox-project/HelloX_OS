@@ -1,6 +1,6 @@
 //Implementation of setjmp,sigsetjmp,longjmp,siglongjmp.
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <setjmp.h>
 
 #define OFS_EBP 0

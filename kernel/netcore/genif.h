@@ -49,7 +49,7 @@
 #ifndef __GENIF_H__
 #define __GENIF_H__
 
-#include <TYPES.H>
+#include <types.h>
 #include "mii.h"
 #include "netcfg.h"
 #include "lwip/ip_addr.h"

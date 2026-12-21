@@ -13,7 +13,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <pci_drv.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -874,7 +874,7 @@ BOOL usbStartAsyncXfer(__USB_ASYNC_DESCRIPTOR* pAsyncDesc, int new_size)
 		/* Only bulk xfer's buffer length can be changed. */
 		if (pAsyncDesc->req != NULL)
 		{
-			_hx_printf("%s:buff length can not be changed[req != NULL].\r\n"
+			_hx_printf("%s:buff length can not be changed[req != NULL].\r\n",
 				__func__);
 			goto __TERMINAL;
 		}

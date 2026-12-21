@@ -3,7 +3,8 @@ include $(top_srcdir)/kernel/kernel.mk
 
 noinst_LIBRARIES = libnetwork.a
 
-libnetwork_a_SOURCES = ./netif/ethernetif.c \
+libnetwork_a_SOURCES =  ./arch/lwip_pro.c \
+./netif/ethernetif.c \
 ./netif/slipif.c                             \
 ./netif/etharp.c                             \
 ./core/dns.c                                 \
@@ -38,6 +39,7 @@ libnetwork_a_SOURCES = ./netif/ethernetif.c \
 ./api/api_msg.c                              \
 ./api/api_lib.c                              \
 ./api/sockets.c                              \
-./api/netifapi.c                             \
-./ethernet/ethentry.c                        \
-./ethernet/ethif.c
+./api/netifapi.c
+# Note:the original list also referenced ./ethernet/ethentry.c and
+# ./ethernet/ethif.c,which do not exist in this tree;the current network
+# entry lives in kernel/netcore/ethentry.c and is not part of this build.

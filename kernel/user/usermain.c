@@ -1,7 +1,7 @@
 #include <stm32f10x.h>                       /* STM32F10x definitions         */
 
 #ifndef __STDAFX_H__
-#include "StdAfx.h"
+#include "stdafx.h"
 #endif
 #include <stdio.h>
 

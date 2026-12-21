@@ -8,7 +8,7 @@
 /*
  * Ported to HelloX by Garry.Xin,in April of 2017.
  */
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdlib.h>
 #include <errno.h>
 #include <stdio.h>

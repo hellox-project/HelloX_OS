@@ -20,7 +20,9 @@
 
 //Use Microsoft Visual Studio as compiler.Just use "define __GCC__" replacing this
 //if you use GCC as compiler.
+#ifndef __GCC__
 #define __MS_VC__
+#endif
 
 //************************************************************************
 //
@@ -167,7 +169,11 @@
 #define __CFG_SYS_SYSCALL
 
 //Include USB host controller suppot.
+#ifdef __GCC__
+//#define __CFG_SYS_USB
+#else
 #define __CFG_SYS_USB
+#endif
 
 //Include console object into kernel.COM input and output functions are implemented
 //in console object.
@@ -198,7 +204,11 @@
  * be installed. We can enable this flag to use
  * BIOS USB I/O to access USB storages.
  */
+#ifdef __GCC__
+#define __CFG_DRV_IDE
+#else
 //#define __CFG_DRV_IDE
+#endif
 
 //Include AHCI driver in OS.
 #define __CFG_DRV_AHCI
@@ -219,10 +229,18 @@
 #define __CFG_DRV_KEYBOARD
 
 //Include USB mass storage driver in OS.
+#ifdef __GCC__
+//#define __CFG_DRV_USBSTORAGE
+#else
 #define __CFG_DRV_USBSTORAGE
+#endif
 
 //Include USB Network device driver in OS.
+#ifdef __GCC__
+//#define __CFG_DRV_USBNETWORK
+#else
 #define __CFG_DRV_USBNETWORK
+#endif
 
 //Include USB mouse driver in OS kernel.
 //#define __CFG_DRV_USBMOUSE
@@ -310,7 +328,11 @@
 //#define __CFG_APP_JVM
 
 //Enable or disable SSH support in system.
+#ifdef __GCC__
+//#define __CFG_APP_SSH
+#else
 #define __CFG_APP_SSH
+#endif
 
 //Enable or disable telnet support in system.
 //#define __CFG_APP_TELNET

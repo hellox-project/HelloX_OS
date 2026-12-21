@@ -16,7 +16,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <string.h>
 
 #include "lwip/inet.h"

@@ -11,7 +11,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <pci_drv.h>
 #include <stdlib.h>
 #include <stdio.h>

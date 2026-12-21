@@ -2,7 +2,7 @@
   2015.2.12：底层fat差一个文件清空的操作
 */
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include "stdio.h"
 #include "io.h"
 

@@ -14,7 +14,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
@@ -30,6 +30,12 @@ uint32_t GetCPUFeature()
 {
 	uint32_t feature = 0;
 
+#ifdef __GCC__
+	uint32_t _eax = 0x01, _ebx = 0, _ecx = 0, _edx = 0;
+	__asm__ __volatile__("cpuid"
+		: "+a" (_eax), "=b" (_ebx), "+c" (_ecx), "=d" (_edx));
+	feature = _edx;
+#else
 	__asm {
 		push eax
 		push ebx
@@ -44,6 +50,7 @@ uint32_t GetCPUFeature()
 		pop ebx
 		pop eax
 	}
+#endif
 	return feature;
 }
 
@@ -60,10 +67,15 @@ unsigned int __GetProcessorID()
 	}
 #endif
 
-	/* 
-	 * Fetch Initial local APIC ID from EBX,which will be filled 
+	/*
+	 * Fetch Initial local APIC ID from EBX,which will be filled
 	 * by CPUID instruction.
 	 */
+#ifdef __GCC__
+	uint32_t _eax = 0x01, _ecx = 0, _edx = 0;
+	__asm__ __volatile__("cpuid"
+		: "+a" (_eax), "=b" (__ebx), "+c" (_ecx), "=d" (_edx));
+#else
 	__asm {
 		push eax
 		push ebx
@@ -78,6 +90,7 @@ unsigned int __GetProcessorID()
 		pop ebx
 		pop eax
 	}
+#endif
 
 	/* 
 	 * Use initial local APIC ID as processor ID,the 
@@ -102,6 +115,22 @@ BOOL __raw_spin_lock(__SPIN_LOCK* sl)
 	unsigned int apicID = 0;
 
 	/* Use xchg instruction to guarantee the atomic operation. */
+#ifdef __GCC__
+	while (--ulTimeout > 0)
+	{
+		unsigned int tmp = SPIN_LOCK_VALUE_LOCK;
+		__asm__ __volatile__(
+			"lock xchgl %0, %1"
+			: "+r" (tmp), "+m" (*(volatile unsigned long*)sl)
+			:
+			: "memory", "cc");
+		if (0 == tmp)
+		{
+			/* Lock acquired. */
+			break;
+		}
+	}
+#else
 	__asm {
 		push eax
 		push ebx
@@ -117,6 +146,7 @@ BOOL __raw_spin_lock(__SPIN_LOCK* sl)
 		pop eax
 	__FAIL_OUT:
 	}
+#endif
 	if (0 == ulTimeout)
 	{
 		if (IN_SYSINITIALIZATION())
@@ -157,10 +187,20 @@ BOOL __raw_spin_lock(__SPIN_LOCK* sl)
 
 void __raw_spin_unlock(__SPIN_LOCK* sl)
 {
-	/* 
-	 * Just reset the spin lock to initial value. 
+	/*
+	 * Just reset the spin lock to initial value.
 	 * Use xchg instruction instead of mov.
 	 */
+#ifdef __GCC__
+	{
+		unsigned int tmp = 0;
+		__asm__ __volatile__(
+			"lock xchgl %0, %1"
+			: "+r" (tmp), "+m" (*(volatile unsigned long*)sl)
+			:
+			: "memory");
+	}
+#else
 	__asm {
 		push eax
 		push ebx
@@ -170,6 +210,7 @@ void __raw_spin_unlock(__SPIN_LOCK* sl)
 		pop ebx
 		pop eax
 	}
+#endif
 }
 
 /* Return the flags register and disable the interrupt,before acquire spin lock. */
@@ -178,6 +219,19 @@ unsigned long __smp_enter_critical_section(__SPIN_LOCK* sl)
 	unsigned long dwFlags = 0;
 
 	BUG_ON(NULL == sl);
+#ifdef __GCC__
+	{
+		unsigned long _f;
+		__asm__ __volatile__(
+			"pushfl		\n\t"
+			"popl %0	\n\t"
+			"cli		\n\t"
+			: "=r" (_f)
+			:
+			: "memory");
+		dwFlags = _f;
+	}
+#else
 	__asm {
 		push eax
 		pushfd
@@ -186,6 +240,7 @@ unsigned long __smp_enter_critical_section(__SPIN_LOCK* sl)
 		pop eax
 		cli
 	}
+#endif
 	/* Acquire the spin lock. */
 	if (!__raw_spin_lock(sl))
 	{
@@ -205,6 +260,20 @@ unsigned long __smp_leave_critical_section(__SPIN_LOCK* sl, unsigned long dwFlag
 	BUG_ON(NULL == sl);
 	__raw_spin_unlock(sl);
 	/* Get the old value of eFlags before we restore it to dwFlags. */
+#ifdef __GCC__
+	{
+		unsigned long _old;
+		__asm__ __volatile__(
+			"pushfl		\n\t"
+			"popl %0	\n\t"
+			"pushl %1	\n\t"
+			"popfl		\n\t"
+			: "=&r" (_old)
+			: "r" (dwFlags)
+			: "memory");
+		dwOldFlags = _old;
+	}
+#else
 	__asm{
 		push eax
 		pushfd
@@ -214,6 +283,7 @@ unsigned long __smp_leave_critical_section(__SPIN_LOCK* sl, unsigned long dwFlag
 		push dwFlags
 		popfd
 	}
+#endif
 	return dwOldFlags;
 }
 
@@ -255,6 +325,11 @@ BOOL Init_IOAPIC()
 static BOOL Isx2APIC()
 {
 	uint32_t features = 0;
+#ifdef __GCC__
+	uint32_t _eax = 0x01, _ebx = 0, _edx = 0;
+	__asm__ __volatile__("cpuid"
+		: "+a" (_eax), "=b" (_ebx), "=c" (features), "=d" (_edx));
+#else
 	__asm {
 		push eax
 		push ebx
@@ -269,6 +344,7 @@ static BOOL Isx2APIC()
 		pop ebx
 		pop eax
 	}
+#endif
 	return (features & (1 << 21));
 }
 

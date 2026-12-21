@@ -18,7 +18,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -673,7 +673,7 @@ BOOL lwipSetIPAddress(LPVOID pIfState, __ETH_IP_CONFIG* pConfig)
 }
 
 //Shutdown a layer3 interface.
-static BOOL lwipShutdownInterface(LPVOID pL3Interface)
+BOOL lwipShutdownInterface(LPVOID pL3Interface)
 {
 	struct netif* pif = (struct netif*)pL3Interface;
 	__GENERIC_NETIF* pGenif = NULL;
@@ -692,7 +692,7 @@ static BOOL lwipShutdownInterface(LPVOID pL3Interface)
 }
 
 //Unshutdown a layer3 interface.
-static BOOL lwipUnshutdownInterface(LPVOID pL3Interface)
+BOOL lwipUnshutdownInterface(LPVOID pL3Interface)
 {
 	struct netif* pif = (struct netif*)pL3Interface;
 	__GENERIC_NETIF* pGenif = NULL;

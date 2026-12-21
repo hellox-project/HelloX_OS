@@ -27,9 +27,9 @@
  *        Phase 3 (locked):   clear IO_BUSY, refcount--, insert into hash/LRU/dirty.
  ***********************************************************************/
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "blkcache.h"
-#include "KAPI.H"
+#include "kapi.h"
 #include <stdio.h>
 
  /* ==================================================================

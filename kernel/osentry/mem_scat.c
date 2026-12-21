@@ -16,14 +16,14 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <buffmgr.h>
 #include <mlayout.h>
 
-#ifndef __GCC__
-/* 
- * Kernel memory regions,allocated to kernel thread by 
- * KMemAlloc routine. 
+/*
+ *
+ * Kernel memory regions,allocated to kernel thread by
+ * KMemAlloc routine.
  * Detail kernel memory layout information,please refer
  * mlayout.h file.
  */
@@ -33,4 +33,3 @@ __MEMORY_REGION SystemMemRegion[] = {
 	//The last entry must be NULL and zero,to indicate the end of this array.
 	{NULL,0}
 };
-#endif
