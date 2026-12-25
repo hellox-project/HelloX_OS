@@ -100,8 +100,6 @@ def main():
         raw = raw_path.read_bytes()
         raw_len = len(raw)
         check(raw_len > 0, "objcopy produced empty raw image")
-        check(raw_len <= 0x8C000,
-              f"kernel raw size {raw_len} exceeds realinit copy limit 0x8c000")
 
         # Entry stub at the very beginning of the raw image must jump to
         # __OS_Entry (miniker transfers control to physical 0x110000).
@@ -121,21 +119,32 @@ def main():
         check(rinit_len == 8, f"DEF_RINIT_LEN={rinit_len}, expected 8 sectors")
         check(mast_len > 0, "cannot parse DEF_MAST_LEN from bootsect.asm")
         check(mast_size > 0, "cannot parse con_mast_size from realinit.asm")
-        check(raw_len <= mast_size,
-              f"raw size {raw_len} exceeds con_mast_size {mast_size}")
 
-        # Boot sector loads from LBA2 to physical 0x1000; master is placed
-        # at physical 0x12000; therefore (rinit + mast) sectors must cover
-        # 0x12000 - 0x1000 + raw_len bytes.
-        need_bytes = (0x12000 - 0x1000) + raw_len
-        need_sectors = (need_bytes + 511) // 512
-        have_sectors = rinit_len + mast_len
-        check(have_sectors >= need_sectors,
-              f"bootsect loads {have_sectors} sectors, needs {need_sectors}")
-        print(f"kernel raw: {raw_len} bytes (limit {mast_size}, "
-              f"margin {mast_size - raw_len} bytes)")
-        print(f"bootsect: {have_sectors} sectors loaded, "
-              f"{need_sectors} needed (margin {(have_sectors - need_sectors) * 512} bytes)")
+        # The direct raw boot path has a hard real-mode limit; when the
+        # kernel exceeds it, it must be booted through FAT32 + newldr.
+        if raw_len <= mast_size:
+            # Boot sector loads from LBA2 to physical 0x1000; master is placed
+            # at physical 0x12000; therefore (rinit + mast) sectors must cover
+            # 0x12000 - 0x1000 + raw_len bytes.
+            need_bytes = (0x12000 - 0x1000) + raw_len
+            need_sectors = (need_bytes + 511) // 512
+            have_sectors = rinit_len + mast_len
+            check(have_sectors >= need_sectors,
+                  f"bootsect loads {have_sectors} sectors, needs {need_sectors}")
+            print(f"kernel raw: {raw_len} bytes (raw direct limit {mast_size}, "
+                  f"margin {mast_size - raw_len} bytes)")
+            print(f"bootsect: {have_sectors} sectors loaded, "
+                  f"{need_sectors} needed (margin {(have_sectors - need_sectors) * 512} bytes)")
+        else:
+            newldr_src = (KERNEL / "arch/x86/newldr.asm").read_text(errors="ignore")
+            m = re.search(r"%define\s+__OSK_MAX_SIZE\s*\(\s*(0x[0-9a-fA-F]+)", newldr_src)
+            check(m is not None, "cannot parse __OSK_MAX_SIZE from newldr.asm")
+            newldr_max = int(m.group(1), 16) if m else 0
+            check(raw_len <= newldr_max,
+                  f"raw size {raw_len} exceeds newldr limit {newldr_max}")
+            print(f"kernel raw: {raw_len} bytes (exceeds raw direct limit "
+                  f"{mast_size}; FAT32/newldr required, margin "
+                  f"{newldr_max - raw_len} bytes)")
 
         # ------------------------------------------------------------------
         # Boot assembly (shared and Windows paths)

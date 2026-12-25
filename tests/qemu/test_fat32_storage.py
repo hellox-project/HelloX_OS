@@ -13,8 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import (  # noqa: E402
-    HarnessError, QemuMachine, build_raw_image, fat32_offset,
-    make_fat32_disk, mtools_extract, mtools_list, ROOT,
+    HarnessError, QemuMachine, fat32_offset, make_fat32_disk,
+    make_newldr_boot_disk, mtools_extract, mtools_list, ROOT,
 )
 
 HELLO_CONTENT = b"HelloX storage test\r\n"
@@ -31,8 +31,9 @@ def main():
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
-    print("[qemu/storage] Building raw boot image and seeded FAT32 disk...")
-    boot_img, _ = build_raw_image(out)
+    print("[qemu/storage] Building FAT32/newldr boot disk and seeded AHCI disk...")
+    boot_img, boot_lba = make_newldr_boot_disk(out / "boot.img", out)
+    boot_offset = fat32_offset(boot_lba)
 
     hello_src = out / "hello.txt"
     hello_src.write_bytes(HELLO_CONTENT)
@@ -77,8 +78,12 @@ def main():
         if not cleared:
             raise HarnessError("shell did not respond to 'cls'")
 
-        # Enter the fs application.
+        # Enter the fs application and switch to the seeded AHCI volume (D:).
         qemu.run_command("fs", prompt="[fs_view]", timeout=5.0)
+        fslist_text = qemu.run_command("fslist", prompt="[fs_view]", timeout=5.0)
+        if "HEXDATA" not in fslist_text:
+            raise HarnessError(f"AHCI data volume not listed\n{fslist_text}")
+        qemu.run_command("use D:", prompt="[fs_view]", timeout=5.0)
 
         dir_text = qemu.run_command("dir", prompt="[fs_view]", timeout=5.0)
         for name in ("SYSLOG", "SYSCFG", "HELLO", "BIG", "DELETE"):
@@ -141,13 +146,14 @@ def main():
                 f"{hashlib.sha256(big_data).hexdigest()}")
     print("[qemu/storage] Multi-cluster copy data integrity OK")
 
-    # syslog should have been written to the AHCI disk too.
-    log_entries = mtools_list(disk_img, offset, "::/SYSLOG")
+    # syslog is written to C: (the newldr boot volume).
+    log_entries = mtools_list(boot_img, boot_offset, "::/SYSLOG")
     log_files = [e for e in log_entries if e.upper().endswith(".LOG")]
     if not log_files:
-        raise HarnessError(f"syslog missing on storage disk: {log_entries}")
+        raise HarnessError(f"syslog missing on boot volume: {log_entries}")
 
     disk_img.unlink(missing_ok=True)
+    boot_img.unlink(missing_ok=True)
     print("[qemu/storage] PASS")
 
 

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Boot regression: no C: disk available.
+"""Boot regression: no writable syslog location.
 
-The syslog background thread retries opening its log file and eventually
-gives up; the shell must still remain responsive afterwards.
+Boots via FAT32/newldr with a boot volume that has no SYSLOG/SYSCFG
+directories and no AHCI data disk. The syslog background thread retries
+opening its log file and eventually gives up; the shell must still remain
+responsive afterwards.
 """
 import shutil
 import sys
@@ -10,7 +12,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from harness import HarnessError, QemuMachine, build_raw_image, ROOT  # noqa: E402
+from harness import HarnessError, QemuMachine, make_newldr_boot_disk, ROOT  # noqa: E402
 
 
 def main():
@@ -19,8 +21,8 @@ def main():
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
-    print("[qemu/no-disk] Building raw boot image...")
-    boot_img, _ = build_raw_image(out)
+    print("[qemu/no-disk] Building FAT32/newldr boot disk without SYSLOG dirs...")
+    boot_img, _ = make_newldr_boot_disk(out / "boot.img", out, dirs=())
 
     qemu = None
     try:

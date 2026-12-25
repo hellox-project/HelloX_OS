@@ -29,14 +29,14 @@ LDADD =
 # the circular references between the kernel core and other subsystems.
 KERNEL_LIBS = ./osentry/entry_jmp.o
 KERNEL_LIBS += ./osentry/libosentry.a
-#KERNEL_LIBS += ./usb/libusb.a  ;USB disabled for size
+KERNEL_LIBS += ./usb/libusb.a
 KERNEL_LIBS += ./lib/libhellolib.a
 KERNEL_LIBS += ./$(hx_drivers)/libdrivers.a
 KERNEL_LIBS += ./shell/libshell.a
 KERNEL_LIBS += ./appldr/libappldr.a
 KERNEL_LIBS += ./network/libnetwork.a
 KERNEL_LIBS += ./netcore/libnetcore.a
-#KERNEL_LIBS += ./ssh/libssh.a  ;SSH disabled for size
+KERNEL_LIBS += ./ssh/libssh.a
 KERNEL_LIBS += ./kthread/libkthread.a
 KERNEL_LIBS += ./$(hx_arch)/libarch.a
 KERNEL_LIBS += ./fs/libfs.a

@@ -2,10 +2,10 @@
 """QEMU integration smoke test for the Linux-built kernel.
 
 Exercises:
-  * raw bootsect -> realinit -> miniker -> master boot chain
+  * FAT32/newldr boot chain (fat32bs -> realinit/newldr -> OSKERNL.BIN)
   * driver initialization log (keyboard/mouse/IDE/AHCI/FAT32/COM)
   * keyboard input -> shell -> help/version commands
-  * AHCI + FAT32 mount and syslog write to C:\\SYSLOG
+  * FAT32 mount and syslog write to C:\\SYSLOG on the boot volume
 """
 import shutil
 import sys
@@ -14,8 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import (  # noqa: E402
-    HarnessError, QemuMachine, build_raw_image, fat32_offset,
-    make_fat32_disk, mtools_extract, mtools_list, ROOT,
+    HarnessError, QemuMachine, fat32_offset, make_fat32_disk,
+    make_newldr_boot_disk, mtools_extract, mtools_list, ROOT,
 )
 
 FORBIDDEN_BOOT = [
@@ -47,13 +47,12 @@ def main():
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
-    print("[qemu] Building raw boot image...")
-    boot_img, raw_len = build_raw_image(out)
-    print(f"[qemu] raw kernel size: {raw_len} bytes")
+    print("[qemu] Building FAT32/newldr boot disk...")
+    boot_img, boot_lba = make_newldr_boot_disk(out / "boot.img", out)
+    boot_offset = fat32_offset(boot_lba)
 
-    print("[qemu] Creating MBR + FAT32 AHCI test disk...")
-    disk_img, start_lba = make_fat32_disk(out / "fat32.img", out)
-    offset = fat32_offset(start_lba)
+    print("[qemu] Creating MBR + FAT32 AHCI data disk...")
+    disk_img, _ = make_fat32_disk(out / "fat32.img", out)
 
     qemu = None
     try:
@@ -102,7 +101,8 @@ def main():
         help_text = qemu.wait_for(
             lambda t: "The following commands are available currently" in t,
             timeout=5.0, desc="help output")
-        for cmd in ("version", "help", "fs", "runtime", "sysinfo"):
+        for cmd in ("version", "help", "fs", "network", "ssh",
+                    "runtime", "sysinfo"):
             if cmd not in help_text:
                 raise HarnessError(f"help output missing command {cmd!r}\n"
                                    f"{help_text}")
@@ -133,30 +133,31 @@ def main():
         if qemu is not None:
             qemu.close()
 
-    # Verify the guest wrote syslog to the FAT32 disk through AHCI.
-    print("[qemu] Verifying FAT32/AHCI disk contents on host...")
-    root_entries = [e.upper() for e in mtools_list(disk_img, offset, "::")]
+    # Verify the guest wrote syslog to the FAT32 boot volume (C:).
+    print("[qemu] Verifying FAT32 boot volume contents on host...")
+    root_entries = [e.upper() for e in mtools_list(boot_img, boot_offset, "::")]
     if "SYSLOG" not in root_entries or "SYSCFG" not in root_entries:
         raise HarnessError(f"FAT32 root entries unexpected: {root_entries}")
 
-    log_entries = mtools_list(disk_img, offset, "::/SYSLOG")
+    log_entries = mtools_list(boot_img, boot_offset, "::/SYSLOG")
     log_files = [e for e in log_entries if e.upper().endswith(".LOG")]
     if not log_files:
         raise HarnessError(f"no syslog file written to C:\\SYSLOG: {log_entries}")
 
     extracted = out / "syslog_000000.log"
-    mtools_extract(disk_img, offset, f"::/SYSLOG/{log_files[0]}", extracted)
+    mtools_extract(boot_img, boot_offset, f"::/SYSLOG/{log_files[0]}", extracted)
     data = extracted.read_bytes()
     if len(data) == 0:
         raise HarnessError("syslog file is empty")
     if b"HelloX world starts." not in data:
         raise HarnessError("syslog file does not contain expected startup log; "
                            f"contents head={data[:200]!r}")
-    print(f"[qemu] FAT32/AHCI mount + syslog OK "
+    print(f"[qemu] FAT32 mount + syslog OK "
           f"({log_files[0]}, {len(data)} bytes)")
 
-    # Keep logs and extracted syslog, drop the large generated disk image.
+    # Keep logs and extracted syslog, drop the large generated disk images.
     disk_img.unlink(missing_ok=True)
+    boot_img.unlink(missing_ok=True)
     print("[qemu] PASS")
 
 

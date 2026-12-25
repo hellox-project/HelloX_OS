@@ -106,7 +106,7 @@ def build_raw_image(workdir):
     return img_path, len(raw_data)
 
 
-def _create_fat32_partition(part, dirs=(), files=None):
+def _create_fat32_partition(part, dirs=(), files=None, label="HEXDATA"):
     """Create a 64 MiB FAT32 volume image, optionally seeded with dirs/files."""
     for tool in ("mformat", "mmd", "mcopy"):
         require_tool(tool)
@@ -115,7 +115,7 @@ def _create_fat32_partition(part, dirs=(), files=None):
     with open(part, "wb") as fp:
         fp.truncate(part_size)
 
-    run(["mformat", "-i", str(part), "-F", "-v", "HEXDATA", "::"])
+    run(["mformat", "-i", str(part), "-F", "-v", label, "::"])
     if dirs:
         run(["mmd", "-i", str(part)] + [f"::/{d}" for d in dirs])
     if files:
@@ -154,12 +154,14 @@ def _wrap_mbr_disk(path, part, part_size, mbr_code=None):
     return path, start_lba
 
 
-def make_fat32_disk(path, workdir, dirs=("SYSLOG", "SYSCFG"), files=None):
+def make_fat32_disk(path, workdir, dirs=("SYSLOG", "SYSCFG"), files=None,
+                    label="HEXDATA"):
     """Create an MBR disk with one active FAT32 partition (C: for the kernel)."""
     require_tool("mdir")
     workdir = Path(workdir)
     part = workdir / "fatpart.img"
-    part_size = _create_fat32_partition(part, dirs=dirs, files=files)
+    part_size = _create_fat32_partition(part, dirs=dirs, files=files,
+                                        label=label)
     result = _wrap_mbr_disk(path, part, part_size)
     part.unlink(missing_ok=True)
     return result
@@ -210,7 +212,9 @@ def convert_pe_master(dll_path, raw_path):
     }
 
 
-def make_newldr_boot_disk(path, workdir, oskernl_path=None):
+def make_newldr_boot_disk(path, workdir, oskernl_path=None,
+                          dirs=("SYSLOG", "SYSCFG"), label="HXBOOT",
+                          files=None):
     """Build a FAT32 boot disk for the Windows-shared newldr boot chain.
 
     Layout:
@@ -267,10 +271,14 @@ def make_newldr_boot_disk(path, workdir, oskernl_path=None):
     osloadr_path.write_bytes(osloadr)
 
     part = workdir / "fatpart_newldr.img"
+    boot_files = {"OSLOADR.BIN": osloadr_path, "OSKERNL.BIN": oskernl}
+    if files:
+        boot_files.update(files)
     part_size = _create_fat32_partition(
         part,
-        dirs=("SYSLOG", "SYSCFG"),
-        files={"OSLOADR.BIN": osloadr_path, "OSKERNL.BIN": oskernl},
+        dirs=dirs,
+        files=boot_files,
+        label=label,
     )
     mbr_code = fat32bs.read_bytes()
     result = _wrap_mbr_disk(path, part, part_size, mbr_code=mbr_code)
@@ -304,7 +312,7 @@ def mtools_extract(image, offset, mpath, dest):
 
 class QemuMachine:
     def __init__(self, boot_img, data_img=None, workdir=None,
-                 mem_mb=128, accel="tcg", boot_timeout=30.0):
+                 mem_mb=128, accel="tcg", boot_timeout=30.0, extra_args=None):
         self.qemu = require_tool("qemu-system-i386")
         self.workdir = Path(workdir)
         self.workdir.mkdir(parents=True, exist_ok=True)
@@ -335,6 +343,8 @@ class QemuMachine:
                 "-drive", f"file={self.data_img},format=raw,if=none,id=ahci_disk,cache=writethrough",
                 "-device", "ide-hd,drive=ahci_disk,bus=ahci.0",
             ]
+        if extra_args:
+            args += list(extra_args)
         self.log_fp = open(self.log_path, "wb")
         self.proc = subprocess.Popen(args, cwd=ROOT,
                                      stdin=subprocess.DEVNULL,
@@ -389,14 +399,20 @@ class QemuMachine:
         if self.proc.poll() is not None:
             raise HarnessError(
                 f"qemu exited rc={self.proc.returncode}\n{self.log_tail()}")
-        if self.dump_path.exists():
-            self.dump_path.unlink()
-        self.cmd(f'pmemsave {VGA_ADDR} {VGA_SIZE} "{self.dump_path}"')
-        deadline = time.time() + 2.0
-        while time.time() < deadline:
-            if self.dump_path.exists() and self.dump_path.stat().st_size == VGA_SIZE:
-                break
-            time.sleep(0.02)
+        for attempt in range(3):
+            if self.dump_path.exists():
+                self.dump_path.unlink()
+            self.cmd(f'pmemsave {VGA_ADDR} {VGA_SIZE} "{self.dump_path}"')
+            deadline = time.time() + 3.0
+            while time.time() < deadline:
+                if (self.dump_path.exists() and
+                        self.dump_path.stat().st_size == VGA_SIZE):
+                    break
+                time.sleep(0.02)
+            else:
+                time.sleep(0.1)
+                continue
+            break
         else:
             raise HarnessError("pmemsave did not produce a VGA dump")
         data = self.dump_path.read_bytes()
@@ -457,6 +473,11 @@ class QemuMachine:
         raise HarnessError(
             f"timeout waiting for {desc}\n--- last screen ---\n{last}\n"
             f"--- qemu log ---\n{self.log_tail()}")
+
+    def wait_for_history(self, predicate, timeout, desc):
+        """Wait until predicate matches the accumulated screen history."""
+        return self.wait_for(
+            lambda _text: predicate("\n".join(self.history)), timeout, desc)
 
     def run_command(self, cmd, prompt="[hellox-cli]", timeout=10.0):
         """Type a command line and wait until a fresh prompt is printed."""

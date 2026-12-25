@@ -170,7 +170,7 @@
 
 //Include USB host controller suppot.
 #ifdef __GCC__
-//#define __CFG_SYS_USB
+#define __CFG_SYS_USB
 #else
 #define __CFG_SYS_USB
 #endif
@@ -230,14 +230,14 @@
 
 //Include USB mass storage driver in OS.
 #ifdef __GCC__
-//#define __CFG_DRV_USBSTORAGE
+#define __CFG_DRV_USBSTORAGE
 #else
 #define __CFG_DRV_USBSTORAGE
 #endif
 
 //Include USB Network device driver in OS.
 #ifdef __GCC__
-//#define __CFG_DRV_USBNETWORK
+#define __CFG_DRV_USBNETWORK
 #else
 #define __CFG_DRV_USBNETWORK
 #endif
@@ -329,7 +329,7 @@
 
 //Enable or disable SSH support in system.
 #ifdef __GCC__
-//#define __CFG_APP_SSH
+#define __CFG_APP_SSH
 #else
 #define __CFG_APP_SSH
 #endif
