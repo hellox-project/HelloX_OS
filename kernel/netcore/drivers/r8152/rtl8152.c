@@ -9,7 +9,7 @@
 * Ported to HelloX by Garry.Xin.
 */
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdlib.h>
 #include <errno.h>
 #include <stdio.h>
@@ -142,7 +142,7 @@ int generic_ocp_read(struct r8152 *tp, u16 index, u16 size,
 			break;
 
 		index += txsize;
-		(char*)data += txsize;
+		data = (unsigned char*)data + txsize;
 		size -= txsize;
 	}
 
@@ -173,7 +173,7 @@ int generic_ocp_write(struct r8152 *tp, u16 index, u16 byteen,
 		return ret;
 
 	index += 4;
-	(char*)data += 4;
+	data = (unsigned char*)data + 4;
 	size -= 4;
 
 	if (size) {
@@ -189,7 +189,7 @@ int generic_ocp_write(struct r8152 *tp, u16 index, u16 byteen,
 				return ret;
 
 			index += txsize;
-			(char*)data += txsize;
+			data = (unsigned char*)data + txsize;
 			size -= txsize;
 		}
 

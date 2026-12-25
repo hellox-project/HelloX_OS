@@ -104,16 +104,16 @@
     <ClCompile Include="drivers\x86\com.c">
       <Filter>Source Files\drivers</Filter>
     </ClCompile>
-    <ClCompile Include="drivers\x86\IDEBASE.C">
+    <ClCompile Include="drivers\x86\idebase.c">
       <Filter>Source Files\drivers</Filter>
     </ClCompile>
-    <ClCompile Include="drivers\x86\IDEHD.C">
+    <ClCompile Include="drivers\x86\idehd.c">
       <Filter>Source Files\drivers</Filter>
     </ClCompile>
-    <ClCompile Include="drivers\x86\KEYBRD.C">
+    <ClCompile Include="drivers\x86\keybrd.c">
       <Filter>Source Files\drivers</Filter>
     </ClCompile>
-    <ClCompile Include="drivers\x86\MOUSE.C">
+    <ClCompile Include="drivers\x86\mouse.c">
       <Filter>Source Files\drivers</Filter>
     </ClCompile>
     <ClCompile Include="kthread\idle.c">
@@ -122,46 +122,46 @@
     <ClCompile Include="kthread\logcat.c">
       <Filter>Source Files\kthread</Filter>
     </ClCompile>
-    <ClCompile Include="fs\FAT32.C">
+    <ClCompile Include="fs\fat32.c">
       <Filter>Source Files\fs</Filter>
     </ClCompile>
-    <ClCompile Include="fs\FAT322.C">
+    <ClCompile Include="fs\fat322.c">
       <Filter>Source Files\fs</Filter>
     </ClCompile>
-    <ClCompile Include="fs\FATMGR.C">
+    <ClCompile Include="fs\fatmgr.c">
       <Filter>Source Files\fs</Filter>
     </ClCompile>
-    <ClCompile Include="fs\FATMGR2.C">
+    <ClCompile Include="fs\fatmgr2.c">
       <Filter>Source Files\fs</Filter>
     </ClCompile>
-    <ClCompile Include="fs\FATSTR.C">
+    <ClCompile Include="fs\fatstr.c">
       <Filter>Source Files\fs</Filter>
     </ClCompile>
     <ClCompile Include="fs\fsstr.c">
       <Filter>Source Files\fs</Filter>
     </ClCompile>
-    <ClCompile Include="shell\EXTCMD.C">
+    <ClCompile Include="shell\extcmd.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="shell\FDISK.C">
+    <ClCompile Include="shell\fdisk.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="shell\FDISK2.C">
+    <ClCompile Include="shell\fdisk2.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="shell\FIBONACCI.C">
+    <ClCompile Include="shell\fibonacci.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="shell\FS.C">
+    <ClCompile Include="shell\fs.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="shell\HEDIT.C">
+    <ClCompile Include="shell\hedit.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="shell\HYPERTRM.C">
+    <ClCompile Include="shell\hypertrm.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="shell\IOCTRL_S.C">
+    <ClCompile Include="shell\ioctrl_s.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
     <ClCompile Include="shell\network.c">
@@ -170,25 +170,25 @@
     <ClCompile Include="shell\network2.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="shell\SHELL.C">
+    <ClCompile Include="shell\shell.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="shell\SHELL1.C">
+    <ClCompile Include="shell\shell1.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="shell\STAT_S.C">
+    <ClCompile Include="shell\stat_s.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="shell\SYSD_S.C">
+    <ClCompile Include="shell\sysd_s.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="osentry\DRVENTRY.C">
+    <ClCompile Include="osentry\drventry.c">
       <Filter>Source Files\osentry</Filter>
     </ClCompile>
     <ClCompile Include="osentry\mem_scat.c">
       <Filter>Source Files\osentry</Filter>
     </ClCompile>
-    <ClCompile Include="osentry\OS_ENTRY.C">
+    <ClCompile Include="osentry\os_entry.c">
       <Filter>Source Files\osentry</Filter>
     </ClCompile>
     <ClCompile Include="network\api\api_lib.c">
@@ -293,7 +293,7 @@
     <ClCompile Include="network\core\udp.c">
       <Filter>Source Files\network</Filter>
     </ClCompile>
-    <ClCompile Include="shell\SHELL_HELP.C">
+    <ClCompile Include="shell\shell_help.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
     <ClCompile Include="lib\atox.c">
@@ -347,25 +347,25 @@
     <ClCompile Include="shell\hiscmd.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
-    <ClCompile Include="syscall\SYSCALL_IO.C">
+    <ClCompile Include="syscall\syscall_io.c">
       <Filter>Source Files\syscall</Filter>
     </ClCompile>
-    <ClCompile Include="syscall\SYSCALL_KERNEL.C">
+    <ClCompile Include="syscall\syscall_kernel.c">
       <Filter>Source Files\syscall</Filter>
     </ClCompile>
-    <ClCompile Include="syscall\SYSCALL_SOCKET.C">
+    <ClCompile Include="syscall\syscall_socket.c">
       <Filter>Source Files\syscall</Filter>
     </ClCompile>
-    <ClCompile Include="appldr\AppLoader.C">
+    <ClCompile Include="appldr\apploader.c">
       <Filter>Source Files\appldr</Filter>
     </ClCompile>
-    <ClCompile Include="appldr\AppLoader_ELF.C">
+    <ClCompile Include="appldr\apploader_elf.c">
       <Filter>Source Files\appldr</Filter>
     </ClCompile>
-    <ClCompile Include="appldr\AppLoader_PE.C">
+    <ClCompile Include="appldr\apploader_pe.c">
       <Filter>Source Files\appldr</Filter>
     </ClCompile>
-    <ClCompile Include="appldr\AppLoader_STM32.C">
+    <ClCompile Include="appldr\apploader_stm32.c">
       <Filter>Source Files\appldr</Filter>
     </ClCompile>
     <ClCompile Include="usb\usb.c">
@@ -455,7 +455,7 @@
     <ClCompile Include="usb\uvc_diag.c">
       <Filter>Source Files\usb</Filter>
     </ClCompile>
-    <ClCompile Include="shell\Telnet.C">
+    <ClCompile Include="shell\telnet.c">
       <Filter>Source Files\shell</Filter>
     </ClCompile>
     <ClCompile Include="shell\telnet2.c">
@@ -692,7 +692,7 @@
     <ClCompile Include="lib\scanf.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="lib\cJSON\cJSON.c">
+    <ClCompile Include="lib\cjson\cjson.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="lib\strtod.c">
@@ -928,10 +928,10 @@
     <ClInclude Include="include\arch\bpstruct.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\BUFFMGR.H">
+    <ClInclude Include="include\buffmgr.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\COMMOBJ.H">
+    <ClInclude Include="include\commobj.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
     <ClInclude Include="include\console.h">
@@ -940,97 +940,97 @@
     <ClInclude Include="include\debug.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\DEVMGR.H">
+    <ClInclude Include="include\devmgr.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\dim.h">
+    <ClInclude Include="include\dim.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
     <ClInclude Include="include\arch\epstruct.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\GLOBVAR.H">
+    <ClInclude Include="include\globvar.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\HEAP.H">
+    <ClInclude Include="include\heap.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\HELLOCN.H">
+    <ClInclude Include="include\hellocn.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\iomgr.h">
+    <ClInclude Include="include\iomgr.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="include\KAPI.H">
+    <ClInclude Include="include\kapi.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\KMEMMGR.H">
+    <ClInclude Include="include\kmemmgr.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\KTMGR.H">
+    <ClInclude Include="include\ktmgr.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
     <ClInclude Include="include\ktmgr2.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\KTMSG.H">
+    <ClInclude Include="include\ktmsg.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\MAILBOX.H">
+    <ClInclude Include="include\mailbox.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\memmgr.h">
+    <ClInclude Include="include\memmgr.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\MODMGR.H">
+    <ClInclude Include="include\modmgr.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\OBJQUEUE.H">
+    <ClInclude Include="include\objqueue.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\PAGEIDX.H">
+    <ClInclude Include="include\pageidx.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\PCI_DRV.H">
+    <ClInclude Include="include\pci_drv.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\PERF.H">
+    <ClInclude Include="include\perf.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\RINGBUFF.H">
+    <ClInclude Include="include\ringbuff.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\STATCPU.H">
+    <ClInclude Include="include\statcpu.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\StdAfx.h">
+    <ClInclude Include="include\stdafx.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
     <ClInclude Include="include\sysnet.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\SYSTEM.H">
+    <ClInclude Include="include\system.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\TYPES.H">
+    <ClInclude Include="include\types.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
-    <ClInclude Include="INCLUDE\VMM.H">
+    <ClInclude Include="include\vmm.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
     <ClInclude Include="drivers\x86\com.h">
       <Filter>Header Files\drv_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="drivers\x86\IDEBASE.H">
+    <ClInclude Include="drivers\x86\idebase.h">
       <Filter>Header Files\drv_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="drivers\x86\IDEHD.H">
+    <ClInclude Include="drivers\x86\idehd.h">
       <Filter>Header Files\drv_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="drivers\x86\KEYBRD.H">
+    <ClInclude Include="drivers\x86\keybrd.h">
       <Filter>Header Files\drv_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="drivers\x86\MOUSE.H">
+    <ClInclude Include="drivers\x86\mouse.h">
       <Filter>Header Files\drv_hdr</Filter>
     </ClInclude>
     <ClInclude Include="kthread\idle.h">
@@ -1039,43 +1039,43 @@
     <ClInclude Include="kthread\logcat.h">
       <Filter>Header Files\kt_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="fs\FAT32.H">
+    <ClInclude Include="fs\fat32.h">
       <Filter>Header Files\fs_hdr</Filter>
     </ClInclude>
     <ClInclude Include="fs\fsstr.h">
       <Filter>Header Files\fs_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="shell\EXTCMD.H">
+    <ClInclude Include="shell\extcmd.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="shell\FDISK.H">
+    <ClInclude Include="shell\fdisk.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="shell\FIBONACCI.H">
+    <ClInclude Include="shell\fibonacci.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="shell\FS.H">
+    <ClInclude Include="shell\fs.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="shell\HEDIT.H">
+    <ClInclude Include="shell\hedit.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="shell\HYPERTRM.H">
+    <ClInclude Include="shell\hypertrm.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="shell\IOCTRL_S.H">
+    <ClInclude Include="shell\ioctrl_s.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
     <ClInclude Include="shell\network.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="shell\SHELL.H">
+    <ClInclude Include="shell\shell.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="shell\STAT_S.H">
+    <ClInclude Include="shell\stat_s.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="shell\SYSD_S.H">
+    <ClInclude Include="shell\sysd_s.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
     <ClInclude Include="config\config.h">
@@ -1105,7 +1105,7 @@
     <ClInclude Include="include\arch\sys_arch.h">
       <Filter>Header Files\net_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="include\CharDisplay.H">
+    <ClInclude Include="include\chardisplay.h">
       <Filter>Header Files\include</Filter>
     </ClInclude>
     <ClInclude Include="dispaly\BIOSVGA.H">
@@ -1240,7 +1240,7 @@
     <ClInclude Include="shell\usbvideo.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
-    <ClInclude Include="shell\Telnet.H">
+    <ClInclude Include="shell\telnet.h">
       <Filter>Header Files\shell_hdr</Filter>
     </ClInclude>
     <ClInclude Include="include\ssh\ssh.h">
@@ -1411,7 +1411,7 @@
     <ClInclude Include="netcore\precfg.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="lib\cJSON\cJSON.h">
+    <ClInclude Include="lib\cjson\cjson.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="lib\float.h">

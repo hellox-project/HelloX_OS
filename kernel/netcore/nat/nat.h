@@ -24,7 +24,7 @@
 #ifndef __NAT_H__
 #define __NAT_H__
 
-#include <StdAfx.h>        /* For HelloX common data types and APIs. */
+#include <stdafx.h>        /* For HelloX common data types and APIs. */
 #include <rdxtree.h>       /* For radix tree. */
 
 #include "lwip/pbuf.h"     /* For struct pbuf. */

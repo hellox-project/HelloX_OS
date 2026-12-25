@@ -33,7 +33,7 @@
     ;;The real mode initialize code's length,unit is 512 byte,one sector.                               
     %define DEF_RINIT_LEN   8
 
-    %define DEF_MAST_LEN   1120   ;The HelloX kernel's length,in sector unit.
+    %define DEF_MAST_LEN   1248   ;The HelloX kernel's length,in sector unit.
 	                              ;Please be noted that the kernel includes miniker and master.The
 								  ;upper boundary of the kernel size is 560k.
     

@@ -14,7 +14,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
@@ -27,14 +27,21 @@
 #if defined(__I386__)
 #if defined(__CFG_SYS_SMP)
 
-/* Helper routine to get a number's bit(s). */
-static int GetNumberBit(uint32_t number)
+/* Number of bits needed to encode count distinct IDs, i.e. ceil(log2(count)). */
+static int GetNumberBit(uint32_t count)
 {
 	int bits = 0;
-	while (number & 0x01)
+	uint32_t value = 0;
+
+	if (count <= 1)
+	{
+		return 0;
+	}
+	value = count - 1;
+	while (value)
 	{
 		bits++;
-		number >>= 1;
+		value >>= 1;
 	}
 	return bits;
 }
@@ -58,6 +65,13 @@ static int GetLogicalCPUBits(int core_bits)
 	* Get count field from EBX,which represents the maximal
 	* logical CPU number in a chip.
 	*/
+#ifdef __GCC__
+	{
+		uint32_t _eax = 0x01, _ecx = 0, _edx = 0;
+		__asm__ __volatile__("cpuid"
+			: "+a" (_eax), "=b" (count), "+c" (_ecx), "=d" (_edx));
+	}
+#else
 	__asm {
 		push eax
 		push ebx
@@ -72,11 +86,16 @@ static int GetLogicalCPUBits(int core_bits)
 		pop ebx
 		pop eax
 	}
+#endif
 	count >>= 16;
 	count &= 0xFF;
 
-	logical_cpu_bits = GetNumberBit(count - 1);
+	logical_cpu_bits = GetNumberBit(count);
 	logical_cpu_bits -= core_bits;
+	if (logical_cpu_bits < 0)
+	{
+		logical_cpu_bits = 0;
+	}
 
 __TERMINAL:
 	return logical_cpu_bits;
@@ -97,6 +116,14 @@ static int GetCoreBits()
 	 * Get maximal core number in chip,which represents the maximal
 	 * core number in a chip package.
 	 */
+#ifdef __GCC__
+	{
+		uint32_t _eax = 0x04, _ebx = 0, _ecx = 0, _edx = 0;
+		__asm__ __volatile__("cpuid"
+			: "+a" (_eax), "=b" (_ebx), "+c" (_ecx), "=d" (_edx));
+		count = _eax;
+	}
+#else
 	__asm {
 		push eax
 		push ebx
@@ -111,10 +138,22 @@ static int GetCoreBits()
 		pop ebx
 		pop eax
 	}
+#endif
 	count >>= 26;
 	count &= 0x3F;
 
-	core_bits = GetNumberBit(count);
+	if (count > 1)
+	{
+		core_bits = GetNumberBit(count);
+	}
+	else
+	{
+		core_bits = 0;
+	}
+	if (core_bits > 15)
+	{
+		core_bits = 15;
+	}
 
 __TERMINAL:
 	return core_bits;
@@ -125,7 +164,12 @@ uint8_t __GetChipID(unsigned int processor_id)
 {
 	int core_bits = GetCoreBits();
 	int logical_cpu_bits = GetLogicalCPUBits(core_bits);
-	return ((processor_id) & (~((1 << (logical_cpu_bits + core_bits)) - 1)));
+	int shift = logical_cpu_bits + core_bits;
+	if (shift >= 32)
+	{
+		return 0;
+	}
+	return ((processor_id) & (~((1u << shift) - 1u)));
 }
 
 /* Get the core ID giving the processor ID. */
@@ -133,7 +177,15 @@ uint8_t __GetCoreID(unsigned int processor_id)
 {
 	int core_bits = GetCoreBits();
 	int logical_cpu_bits = GetLogicalCPUBits(core_bits);
-	return (processor_id >> logical_cpu_bits) & ((1 << core_bits) - 1);
+	if ((0 == core_bits) || (logical_cpu_bits >= 32))
+	{
+		return 0;
+	}
+	if (core_bits >= 32)
+	{
+		return 0;
+	}
+	return (processor_id >> logical_cpu_bits) & ((1u << core_bits) - 1u);
 }
 
 /* Get the logical CPU ID giving the processor ID. */
@@ -141,7 +193,15 @@ uint8_t __GetLogicalCPUID(unsigned int processor_id)
 {
 	int core_bits = GetCoreBits();
 	int logical_cpu_bits = GetLogicalCPUBits(core_bits);
-	return (processor_id) & ((1 << logical_cpu_bits) - 1);
+	if (0 == logical_cpu_bits)
+	{
+		return 0;
+	}
+	if (logical_cpu_bits >= 32)
+	{
+		return 0;
+	}
+	return (processor_id) & ((1u << logical_cpu_bits) - 1u);
 }
 
 /* RSDP descriptor signature. */

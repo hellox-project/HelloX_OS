@@ -10,7 +10,7 @@
  *
  */
 
-#include <KAPI.H>
+#include <kapi.h>
 #include <stdio.h>
 
 #include "lwip/opt.h"

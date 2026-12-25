@@ -17,7 +17,7 @@
 #ifndef HOST_XHCI_H_
 #define HOST_XHCI_H_
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>

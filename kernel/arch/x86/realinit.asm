@@ -125,13 +125,29 @@ gl_initstart:
 	;; now, just do it, fuck the real mode!
     call np_act20addr
 
-	;; Now transfer to new loader, to continue loading
-	;; kernel into memory. 
-	;; Restore dx register from stack, since it
-	;; contains the boot device number, which will be
-	;; used by new loader.
+%ifdef HX_USE_NEW_LOADER
+	;; Official Windows build(FAT32 boot sector + newldr.bin):
+	;; transfer to new loader,which loads OSKERNL.BIN from the
+	;; active FAT32 partition into upper memory.
 	pop dx
-	jmp 0x1200 : 0000;
+	jmp 0x1200 : 0000
+%else
+	;; Direct boot(raw boot sector image):newldr is not used,since
+	;; the kernel's size is under 560K and it's loaded into low
+	;; memory by boot sector directly. So enable the protect mode
+	;; here and transfer to this module's PM32 code,which relocates
+	;; miniker and master to their final running locations.
+	pop dx                     ;;Restore boot device number.
+	cli                        ;;Keep interrupt masked.
+	mov eax,DEF_RINIT_START    ;;Physical base address of this module.
+	add eax,gl_gdt_content     ;;Physical address of GDT table.
+	mov dword [gl_gdt_base],eax
+	lgdt [gl_gdt_ldr]
+	mov eax,cr0
+	or  eax,0x00000001         ;;Enable protection(PE bit).
+	mov cr0,eax
+	jmp dword 0x08 : DEF_PM32_BEGIN
+%endif
 
 ;;Collect system memory range information,put them into memory layout
 ;;table.
@@ -435,6 +451,8 @@ __P_IDTR:
     dw 00     ;Limitation of IDTR
     dd 00     ;Base of IDTR
 __CR3 dd 0x00 ;Used to save CR3
+__PIC0_IMR db 0x00 ;Saved PIC master mask.
+__PIC1_IMR db 0x00 ;Saved PIC slave mask.
 __32CODE_BEGIN:
     push ebx
     push ecx
@@ -445,6 +463,13 @@ __32CODE_BEGIN:
     cli  ;Disable interrupt
     sidt [__P_IDTR + 4096] ;Save IDTR
     push eax
+    ;Save current 8259 masks,they will be restored after
+    ;returning from real mode,so that no IRQ line which
+    ;has no handler gets unmasked unexpectedly.
+    in al,0x21
+    mov [__PIC0_IMR + 4096],al
+    in al,0xa1
+    mov [__PIC1_IMR + 4096],al
     mov eax,cr3
     mov dword [__CR3 + 4096],eax ;Save CR3.
     mov eax,cr0
@@ -546,8 +571,11 @@ __REALCODE_BEGIN:
 	;ss and esp must be updated together.
 	mov ss,bx
     mov sp,0xff0
-    call __REINIT_8259_EX         ;Set 8259 to BIOS mode
-    sti ;Enable interrupt.
+    ;; SMP: do NOT reinitialize the shared 8259 PIC to BIOS vector bases
+    ;; (0x08/0x70) here.  Other CPUs remain in protected mode and would
+    ;; receive timer/device interrupts through the wrong IDT gates while
+    ;; this CPU is inside the BIOS.  Run BIOS services with interrupts
+    ;; disabled and keep the protected-mode PIC mapping intact.
     ;OK,can run BIOS code now.
 __BIOS_BEGIN:
     mov bx,ax
@@ -692,8 +720,9 @@ __READSECT:
     mov byte [dapSectorsNum],al
     mov ah,0x42
     lea si,[__DAP_BEGIN] ;Load DAP's address.
-    ;Only read the first harddisk now.
-    mov  dl ,0x80 ;Only handle the first HD.
+    ;Select the requested harddisk(0x80 + disk number).
+    mov  dl ,cl
+    add  dl ,0x80
     int  0x13
     jc   .__ERROR        ;Read failed.
     mov eax,0x01         ;Indicate the successful of this operation.
@@ -709,8 +738,9 @@ __WRITESECT:
     mov byte [dapSectorsNum],al
     mov ah,0x43
     lea si,[__DAP_BEGIN] ;Load DAP's address.
-    ;Only write the first harddisk now.
-    mov  dl ,0x80
+    ;Select the requested harddisk(0x80 + disk number).
+    mov  dl ,cl
+    add  dl ,0x80
     int  0x13
     jc   .__ERROR        ;Write failed.		
     mov eax,0x01         ;Indicate the successful of this operation.
@@ -749,11 +779,8 @@ __PM_BEGIN:
     mov ebx,cr0
     or ebx,0x80000000  ;Enable paging.
     mov cr0,ebx
-    mov ebx,np_init8259
-    add ebx,4096
-    push eax           ;np_init8259 will use al so save eax first.
-    call ebx           ;Change 8259's working mode to protect mode.
-    pop eax
+    ;; The 8259 PIC was never switched to BIOS mode in this SMP-safe
+    ;; path, so there is no need to reprogram it or touch its masks.
     sti
     ;Restore registers in protect mode.
     pop ebp
@@ -809,6 +836,19 @@ np_init8259:                     ;;This procedure initializes the int-
                                  ;;interrupt(s) in real mode.
     out 0x20,al
     out 0xa0,al
+
+    ;;Drain the i8042 output buffer.Since all pending interrupts
+    ;;are cancelled above,a byte left in the controller's output
+    ;;(typically the ACK of a keyboard/mouse command)would block
+    ;;all following keyboard interrupts forever.
+    mov cx,4
+.drain_8042:
+    in al,0x64
+    test al,0x01
+    jz .drain_done
+    in al,0x60
+    loop .drain_8042
+.drain_done:
  
     ret                         ;;End of the procedure.
  

@@ -1,5 +1,5 @@
 //Error number related souce code.
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <errno.h>
 
 //Error number.

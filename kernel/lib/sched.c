@@ -17,7 +17,7 @@
 //***********************************************************************/
 
 #ifndef __STDAFX_H__
-#include <StdAfx.h>
+#include <stdafx.h>
 #endif
 
 #ifndef __KAPI_H__

@@ -19,7 +19,7 @@
 #define __ARCH_X86_H__
 
 /* Common data types. */
-#include <TYPES.H>
+#include <types.h>
 
 /* Cache line size for x86. */
 #define DEFAULT_CACHE_LINE_SIZE 64
@@ -128,10 +128,14 @@ typedef struct {
 BOOL __cdecl SetTSSToGDT(int index, uint32_t low_dword, uint32_t high_dword);
 
 /* Simulates a nop instruction. */
+#ifdef __GCC__
+#define __NOP() __asm__("nop")
+#else
 #define __NOP() \
 __asm{    \
 	nop   \
 }
+#endif
 
 /* 
  * Extension parameter block of system call to contain input 

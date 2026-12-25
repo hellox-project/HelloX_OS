@@ -13,11 +13,26 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "bios.h"
 #include "stdio.h"
+#include <smp.h>
 
 #ifdef __I386__  //Only available in x86 based PC platform.
+
+/*
+ * Serialize the single low-memory BIOS agent across CPUs.  The agent keeps
+ * the CPU in real mode with IF=0 and no longer reprograms the shared 8259
+ * PIC vector base, so other CPUs continue to run safely in protected mode.
+ */
+#if defined(__CFG_SYS_SMP)
+static __SPIN_LOCK bios_spin_lock = SPIN_LOCK_INIT_VALUE;
+#define BIOS_LOCK(flags)   __ENTER_CRITICAL_SECTION_SMP(bios_spin_lock, flags)
+#define BIOS_UNLOCK(flags) __LEAVE_CRITICAL_SECTION_SMP(bios_spin_lock, flags)
+#else
+#define BIOS_LOCK(flags)   __DISABLE_LOCAL_INTERRUPT(flags)
+#define BIOS_UNLOCK(flags) __RESTORE_LOCAL_INTERRUPT(flags)
+#endif
 
 /* Read data from HD,can not exceed 4k length. */
 static BOOL __BIOSReadSector(int nHdNum,DWORD nStartSector,DWORD nSectorNum,BYTE* pBuffer)
@@ -36,26 +51,27 @@ static BOOL __BIOSReadSector(int nHdNum,DWORD nStartSector,DWORD nSectorNum,BYTE
 	__DISABLE_LOCAL_INTERRUPT(ulFlags);
 
 #ifdef __GCC__
-	__asm__ (
+	{
+		DWORD dwService = BIOS_SERVICE_READSECTOR;
+		DWORD dwHdNum   = (DWORD)nHdNum;
+		DWORD dwStart   = nStartSector;
+		DWORD dwNum     = nSectorNum;
+		DWORD dwEntry   = BIOS_ENTRY_ADDR;
+
+		__asm__ __volatile__ (
 			".code32		\n\t"
-			"pushl %%ecx                        \n\t"
-			"pushl %%edx                        \n\t"
-			"pushl %%esi                        \n\t"
-			"pushl %%ebx                        \n\t"
 			"movl %0,	%%eax    				\n\t"
 			"movl %1,	%%ecx           		\n\t"
 			"movl %2,	%%edx           		\n\t"
 			"movl %3,	%%esi           		\n\t"
 			"movl %4,	%%ebx           		\n\t"
 			"calll %%ebx				        \n\t"
-			"popl %%ebx                         \n\t"
-			"popl %%esi                         \n\t"
-			"popl %%edx                         \n\t"
-			"popl %%ecx                         \n\t"
 			:
-			:"r"(BIOS_SERVICE_READSECTOR),"r"(nHdNum),
-			 "r"(nStartSector),"r"(nSectorNum),"r"(BIOS_ENTRY_ADDR)
+			:"m"(dwService),"m"(dwHdNum),
+			 "m"(dwStart),"m"(dwNum),"m"(dwEntry)
+			:"eax","ecx","edx","esi","ebx","memory"
 			);
+	}
 
 	__asm__ goto (
 	    "cmpl $0x00,	%%eax   				\n\t"
@@ -114,7 +130,9 @@ BOOL BIOSReadSector(int nHdNum, DWORD nStartSector, DWORD nSectorNum, BYTE* pBuf
 	unsigned long start_sector = nStartSector;
 	BOOL bResult = FALSE;
 	char* local_buff = pBuffer;
+	unsigned long biosFlags = 0;
 
+	BIOS_LOCK(biosFlags);
 	/* At least BIOS_HD_BUFFER_LENGTH's data can be retrived in one batch. */
 	while (total_length > BIOS_HD_BUFFER_LENGTH)
 	{
@@ -133,6 +151,7 @@ BOOL BIOSReadSector(int nHdNum, DWORD nStartSector, DWORD nSectorNum, BYTE* pBuf
 	bResult = __BIOSReadSector(nHdNum, start_sector, total_sector, local_buff);
 
 __TERMINAL:
+	BIOS_UNLOCK(biosFlags);
 	return bResult;
 }
 
@@ -155,25 +174,26 @@ static BOOL __BIOSWriteSector(int nHdNum,DWORD nStartSector,DWORD nSectorNum,BYT
 	__DISABLE_LOCAL_INTERRUPT(ulFlags);
 
 #ifdef __GCC__
-	__asm__ (
-	"pushl %%ecx              \n\t"
-	"pushl %%edx              \n\t"
-	"pushl %%esi              \n\t"
-	"pushl %%ebx              \n\t"
-	"movl %0, 	%%eax     	  \n\t"
-	"movl %1,	%%ecx         \n\t"
-	"movl %2,	%%edx         \n\t"
-	"movl %3,	%%esi         \n\t"
-	"movl %4,	%%ebx         \n\t"
-	"call %%ebx          	  \n\t"
-	"popl %%ebx               \n\t"
-	"popl %%esi               \n\t"
-	"popl %%edx               \n\t"
-	"popl %%ecx               \n\t"
-	:
-	:"r"(BIOS_SERVICE_WRITESECTOR), "r"(nHdNum), "r"(nStartSector),
-	 "r"(nSectorNum),"r"(BIOS_ENTRY_ADDR)
-	);
+	{
+		DWORD dwService = BIOS_SERVICE_WRITESECTOR;
+		DWORD dwHdNum   = (DWORD)nHdNum;
+		DWORD dwStart   = nStartSector;
+		DWORD dwNum     = nSectorNum;
+		DWORD dwEntry   = BIOS_ENTRY_ADDR;
+
+		__asm__ __volatile__ (
+		"movl %0, 	%%eax     	  \n\t"
+		"movl %1,	%%ecx         \n\t"
+		"movl %2,	%%edx         \n\t"
+		"movl %3,	%%esi         \n\t"
+		"movl %4,	%%ebx         \n\t"
+		"call %%ebx          	  \n\t"
+		:
+		:"m"(dwService), "m"(dwHdNum), "m"(dwStart),
+		 "m"(dwNum),"m"(dwEntry)
+		:"eax","ecx","edx","esi","ebx","memory"
+		);
+	}
 
 
 	__asm__ goto (
@@ -226,7 +246,9 @@ BOOL BIOSWriteSector(int nHdNum, DWORD nStartSector, DWORD nSectorNum, BYTE* pBu
 	unsigned long start_sector = nStartSector;
 	BOOL bResult = FALSE;
 	char* local_buff = pBuffer;
+	unsigned long biosFlags = 0;
 
+	BIOS_LOCK(biosFlags);
 	/* At least BIOS_HD_BUFFER_LENGTH's data can be written in one batch. */
 	while (total_length > BIOS_HD_BUFFER_LENGTH)
 	{
@@ -245,12 +267,15 @@ BOOL BIOSWriteSector(int nHdNum, DWORD nStartSector, DWORD nSectorNum, BYTE* pBu
 	bResult = __BIOSWriteSector(nHdNum, start_sector, total_sector, local_buff);
 
 __TERMINAL:
+	BIOS_UNLOCK(biosFlags);
 	return bResult;
 }
 
 //Reboot the system.
 VOID BIOSReboot()
 {
+	unsigned long biosFlags = 0;
+	BIOS_LOCK(biosFlags);
 #ifdef __GCC__
 	__asm__(
 		"pushl	%%ebx	;"
@@ -271,11 +296,14 @@ VOID BIOSReboot()
 		pop ebx
 	}
 #endif
+	BIOS_UNLOCK(biosFlags);
 }
 
 //Power off the system.
 VOID BIOSPoweroff()
 {
+	unsigned long biosFlags = 0;
+	BIOS_LOCK(biosFlags);
 #ifdef __GCC__
 	__asm__(
 		"pushl	%%ebx		\n\t"
@@ -296,11 +324,14 @@ VOID BIOSPoweroff()
 		pop ebx
 	}
 #endif
+	BIOS_UNLOCK(biosFlags);
 }
 
 //Switch current display mode to graphic.
 BOOL __biosSwitchToGraphic()
 {
+	unsigned long biosFlags = 0;
+	BIOS_LOCK(biosFlags);
 #ifdef __GCC__
 	__asm__(
 		"pushl %%eax	\n\t"
@@ -320,11 +351,14 @@ BOOL __biosSwitchToGraphic()
 		pop ebx
 	}
 #endif
+	BIOS_UNLOCK(biosFlags);
 }
 
 //Switch display mode to text.
 VOID __biosSwitchToText()
 {
+	unsigned long biosFlags = 0;
+	BIOS_LOCK(biosFlags);
 #ifdef __GCC__
 	__asm__(
 			"pushl	%%ebx	\n\t"
@@ -344,6 +378,7 @@ VOID __biosSwitchToText()
 		pop ebx
 	}
 #endif
+	BIOS_UNLOCK(biosFlags);
 }
 
 #endif  //__I386__

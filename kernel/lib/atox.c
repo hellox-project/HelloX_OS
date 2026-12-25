@@ -30,7 +30,7 @@
 *************************************************************************/
 
 #ifndef __STDAFX_H__
-#include "StdAfx.h"
+#include "stdafx.h"
 #endif
 
 #include "stddef.h"
@@ -70,6 +70,7 @@ static int isdigit(int x)
         return 0;    
 }
   
+#ifndef __GCC__
 long atol(const char *nptr)
 {
 	int c; /* current char */  
@@ -95,10 +96,11 @@ long atol(const char *nptr)
 	}
 	
 	if (sign == '-')
-		return -total;  
-	else  
-		return total; /* return result, negated if necessary */  
-}  
+		return -total;
+	else
+		return total; /* return result, negated if necessary */
+}
+#endif
 
 /***
 *int atoi(char *nptr) - Convert string to long
@@ -119,6 +121,7 @@ long atol(const char *nptr)
 *
 *******************************************************************************/
 
+#ifndef __GCC__
 int atoi(const char *nptr)
 {
 	return (int)atol(nptr);
@@ -164,6 +167,7 @@ char* itoa(int value, char* string, int radix)
 	*sp = 0;
 	return string;
 }
+#endif
 
 static char * _getbase(char *, int *);
 #ifdef HAVE_QUAD

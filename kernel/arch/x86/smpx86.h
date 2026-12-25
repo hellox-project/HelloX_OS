@@ -68,6 +68,13 @@ inline uint32_t __compare_and_swap(volatile uint32_t* dest, uint32_t new_val, ui
 {
 	uint32_t ret_val = old_val;
 
+#ifdef __GCC__
+	__asm__ __volatile__(
+		"lock cmpxchgl %2, %1	\n\t"
+		: "=a" (ret_val), "+m" (*dest)
+		: "r" (new_val), "a" (old_val)
+		: "memory", "cc");
+#else
 	__asm {
 		push ebx
 		push edx
@@ -79,6 +86,7 @@ inline uint32_t __compare_and_swap(volatile uint32_t* dest, uint32_t new_val, ui
 		pop edx
 		pop ebx
 	}
+#endif
 	return ret_val;
 }
 

@@ -13,7 +13,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "statcpu.h"
 #include "stdio.h"
 #include "hellocn.h"

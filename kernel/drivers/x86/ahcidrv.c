@@ -13,11 +13,11 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <PCI_DRV.H>
+#include <pci_drv.h>
 #include <blkcache.h>
 
 #include "ahcidef.h"
@@ -598,9 +598,12 @@ static DWORD __CtrlSectorRead_Part(__COMMON_OBJECT* lpDrv,
 	dwStartSector += pPe->dwStartSector;
 	__LEAVE_CRITICAL_SECTION_SMP(IOManager.spin_lock, dwFlags);
 
-	/* Issue reading sector request. */
+	/* Issue reading sector request in polling mode.
+	 * The interrupt mode relies on the DMA setup FIS which
+	 * is raised when the transfer starts,so the data buffer
+	 * may be read before the DMA completes. */
 	if (!pPort->port_device_read(pPort, dwStartSector, 0, 
-		dwSectorNum, lpDrcb->lpOutputBuffer, lpDrcb))
+		dwSectorNum, lpDrcb->lpOutputBuffer, NULL))
 	{
 		return 0;
 	}
@@ -666,7 +669,7 @@ static DWORD __CtrlSectorWrite_Part(__COMMON_OBJECT* lpDrv,
 	 * Please be noted that the data buffer is from psii.
 	 */
 	bResult = pPort->port_device_write(pPort, dwStartSector, 0, 
-		dwSectorNum, psii->lpBuffer, lpDrcb);
+		dwSectorNum, psii->lpBuffer, NULL);
 	if (!bResult)
 	{
 		return 0;

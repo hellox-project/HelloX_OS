@@ -22,7 +22,7 @@
 
 /* For spin lock in SMP. */
 #include <config.h>
-#include <TYPES.H>
+#include <types.h>
 
 /* For ip_addr_t. */
 #include "lwip/ip_addr.h"

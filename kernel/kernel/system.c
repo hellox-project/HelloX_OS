@@ -11,13 +11,14 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "system.h"
 #include "types.h"
 #include "../syscall/syscall.h"
 #include "stdio.h"
 #include "ktmsg.h"
 #include "hellocn.h"
+#include "smp_diag.h"
 
 #ifdef __I386__
 #include "../arch/x86/bios.h"
@@ -638,7 +639,12 @@ static VOID DispatchInterrupt(__COMMON_OBJECT* lpThis,
 	pSpec = ProcessorManager.GetCurrentProcessorSpecific();
 	BUG_ON(NULL == pSpec);
 	pIntCtrl = pSpec->pIntCtrl;
-	BUG_ON(NULL == pIntCtrl);
+	/*
+	 * Local APIC is initialized in EndInitialize, after driver loading.
+	 * A device interrupt may be delivered before that (the timer IRQ is
+	 * unmasked by SystemInitialize, for example), in which case fall back
+	 * to the legacy PIC acknowledge path below instead of panicking.
+	 */
 #endif
 
 #if 0
@@ -723,7 +729,7 @@ __RETFROMINT:
 	lpSystem->ucIntNestLevel[processor_id] -= 1;
 	/* Acknowledge the interrupt. */
 #if defined(__CFG_SYS_SMP)
-	if (!pIntCtrl->AckInterrupt(pIntCtrl, ucVector))
+	if ((NULL == pIntCtrl) || !pIntCtrl->AckInterrupt(pIntCtrl, ucVector))
 	{
 		/* Interrupt raise from default controller. */
 		__AckDefaultInterrupt();
@@ -1267,6 +1273,9 @@ VOID GeneralIntHandler(DWORD dwVector,LPVOID lpEsp)
 
 	/* Save current interrupt or exception vector value. */
 	System.ucCurrInt[processor_id] = ucVector;
+#if HX_SMP_DIAG
+	SmpDiagRecordInterrupt(processor_id, ucVector);
+#endif
 
 	if(IS_EXCEPTION(ucVector))  //Exception.
 	{

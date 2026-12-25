@@ -28,7 +28,7 @@
 *     to activate workaround for bug #41 or this driver will NOT work!
 */
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <pci_drv.h>
 #include <stdint.h>
 #include <stdlib.h>

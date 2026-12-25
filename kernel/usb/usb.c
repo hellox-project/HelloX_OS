@@ -27,11 +27,17 @@
 * For each transfer (except "Interrupt") we wait for completion.
 */
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <align.h>
+
+#ifdef __GCC__
+#ifndef noinline
+#define noinline __attribute__((noinline))
+#endif
+#endif
 
 #include "errno.h"
 #include "usb_defs.h"

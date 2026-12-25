@@ -23,7 +23,7 @@
 #define __DBM_H__
 
 #include "config.h"
-#include "TYPES.H"
+#include "types.h"
 
 /* Display buffer length. */
 #define DISPLAY_BUFFER_LENGTH (64 * 1024)

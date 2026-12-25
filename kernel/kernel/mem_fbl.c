@@ -15,7 +15,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <types.h>
 #include <stdio.h>
 #include <buffmgr.h>
@@ -87,7 +87,7 @@ static LPVOID Allocate(__BUFFER_CONTROL_BLOCK* pControlBlock,DWORD dwSize)
 
 	if((NULL == pControlBlock) || (0 == dwSize))  //Parameters check.
 	{
-		goto __TERMINAL;
+		return NULL;
 	}
 
 	if(dwSize < MIN_BUFFER_SIZE)
@@ -297,7 +297,6 @@ static void ReleaseAndCombine(__BUFFER_CONTROL_BLOCK* pControlBlock,LPVOID lpBuf
 	__FREE_BUFFER_HEADER*     pFreeHeader     = NULL;
 	__FREE_BUFFER_HEADER*     pInsertBehind   = NULL;  //Free block will be inserted into list after this block.
 	__FREE_BUFFER_HEADER*     pInsertNext     = NULL;
-	DWORD                     dwFlags;
 
 	if((NULL == pControlBlock) || (NULL == lpBuffer))
 	{
@@ -309,8 +308,7 @@ static void ReleaseAndCombine(__BUFFER_CONTROL_BLOCK* pControlBlock,LPVOID lpBuf
 	pFreeHeader->dwFlags &= ~BUFFER_STATUS_USED;
 	pFreeHeader->dwFlags |= BUFFER_STATUS_FREE;
 
-	//To find the proper position to insert the block into free block list.
-	__ENTER_CRITICAL_SECTION_SMP(pControlBlock->spin_lock,dwFlags);
+	//Caller must hold pControlBlock->spin_lock.
 	if(NULL == pControlBlock->lpFreeBufferHeader)  //Free block list is empty.
 	{
 		pControlBlock->lpFreeBufferHeader = pFreeHeader;
@@ -318,7 +316,6 @@ static void ReleaseAndCombine(__BUFFER_CONTROL_BLOCK* pControlBlock,LPVOID lpBuf
 		pFreeHeader->lpPrevBlock = NULL;
 		pControlBlock->dwFreeSize   += pFreeHeader->dwBlockSize;  //Update free memory size.
 		pControlBlock->dwFreeBlocks += 1;  //Update free block number.
-		__LEAVE_CRITICAL_SECTION_SMP(pControlBlock->spin_lock,dwFlags);
 		return;
 	}
 	//Not the first free block,try to locate the position to insert.
@@ -342,7 +339,6 @@ static void ReleaseAndCombine(__BUFFER_CONTROL_BLOCK* pControlBlock,LPVOID lpBuf
 		pControlBlock->dwFreeBlocks += 1;
 		//Call combine routine try to combine the neighbor block.
 		CombineNeighbor(pControlBlock,pFreeHeader);
-		__LEAVE_CRITICAL_SECTION_SMP(pControlBlock->spin_lock,dwFlags);
 		return;
 	}
 	if(pInsertNext == pControlBlock->lpFreeBufferHeader)  //Should put into list as header.
@@ -355,7 +351,6 @@ static void ReleaseAndCombine(__BUFFER_CONTROL_BLOCK* pControlBlock,LPVOID lpBuf
 		pControlBlock->dwFreeBlocks += 1;
 		//Combine neighbor blocks.
 		CombineNeighbor(pControlBlock,pFreeHeader);
-		__LEAVE_CRITICAL_SECTION_SMP(pControlBlock->spin_lock,dwFlags);
 		return;
 	}
 	//Shoud put into the middle of free block list.
@@ -367,7 +362,6 @@ static void ReleaseAndCombine(__BUFFER_CONTROL_BLOCK* pControlBlock,LPVOID lpBuf
 	pControlBlock->dwFreeBlocks += 1;
 	//Combine neighbor blocks.
 	CombineNeighbor(pControlBlock,pFreeHeader);
-	__LEAVE_CRITICAL_SECTION_SMP(pControlBlock->spin_lock,dwFlags);
 	return;
 }
 
@@ -385,64 +379,44 @@ static VOID Free(__BUFFER_CONTROL_BLOCK* pControlBlock,LPVOID lpBuffer)
 		return;
 	}
 
-	//Verify the memory block.
 	lpUsedHeader = (__USED_BUFFER_HEADER*)((DWORD)lpBuffer - sizeof(__USED_BUFFER_HEADER));
+	__ENTER_CRITICAL_SECTION_SMP(pControlBlock->spin_lock, dwFlags);
+	//Verify the memory block while holding the allocator lock.
 	if(!(lpUsedHeader->dwFlags & BUFFER_STATUS_USED))  //Flags is not correct.
 	{
+		__LEAVE_CRITICAL_SECTION_SMP(pControlBlock->spin_lock, dwFlags);
 		return;
 	}
 	if((lpUsedHeader->dwReserved1 != MEM_BLOCK_IDENTIFIER1) || (lpUsedHeader->dwReserved2 != MEM_BLOCK_IDENTIFIER2))
 	{
+		__LEAVE_CRITICAL_SECTION_SMP(pControlBlock->spin_lock, dwFlags);
 		return;
 	}
 
 	/*
 	 * Decrement the memory block from the owner's usage counter.
 	 */
-	__ENTER_CRITICAL_SECTION_SMP(pControlBlock->spin_lock, dwFlags);
 	if (lpUsedHeader->pOwnerThread)
 	{
-		/*
-		 * Even the pointer of owner kernel thread is not NULL,the kernel
-		 * thread object maybe destroyed already,so we check it first.
-		 * This check can not guarantee the kernel thread object MUST BE
-		 * exist,but in most case it should work.
-		 * In the rare case that a destroyed kernel thread object pass
-		 * the checking,we just accept now,and the code snippet will be
-		 * removed after memory leaking issue is located.
-		 */
 		if ((KERNEL_OBJECT_SIGNATURE == lpUsedHeader->pOwnerThread->dwObjectSignature) &&
 			(lpUsedHeader->pOwnerThread->lpInitStackPointer))
-			{
-				BUG_ON(lpUsedHeader->pOwnerThread->dwTotalMemSize < lpUsedHeader->dwBlockSize);
-				lpUsedHeader->pOwnerThread->dwTotalMemSize -= lpUsedHeader->dwBlockSize;
-			}
-		else
 		{
-			/*
-			 * The original owner kernel thread may destroyed,it's a normal case,
-			 * since some kernel objects or data structures are created by one
-			 * kernel thread and will be used by other thread,such as a kernel thread
-			 * message.
-			 * Just show out a message in early version,but it's no need anymore.
-			 */
-#if 0
-			__LOG("Memory owner destroyed[block_sz = %d,curr:%s,int:%d]\r\n",
-				lpUsedHeader->dwBlockSize,
-				__CURRENT_KERNEL_THREAD->KernelThreadName,
-				System.ucCurrInt);
-#endif 
+			BUG_ON(lpUsedHeader->pOwnerThread->dwTotalMemSize < lpUsedHeader->dwBlockSize);
+			lpUsedHeader->pOwnerThread->dwTotalMemSize -= lpUsedHeader->dwBlockSize;
 		}
 	}
-	__LEAVE_CRITICAL_SECTION_SMP(pControlBlock->spin_lock, dwFlags);
 
-	ReleaseAndCombine(pControlBlock,lpBuffer);
+	/* Mark free and return to the free list atomically. */
+	lpUsedHeader->dwFlags &= ~BUFFER_STATUS_USED;
+	lpUsedHeader->dwFlags |= BUFFER_STATUS_FREE;
+	ReleaseAndCombine(pControlBlock, lpBuffer);
 	//Update free routine's calling number.
 	pControlBlock->dwFreeTimesL += 1;
 	if(0 == pControlBlock->dwFreeTimesL)  //Overflow.
 	{
 		pControlBlock->dwFreeTimesH += 1;
 	}
+	__LEAVE_CRITICAL_SECTION_SMP(pControlBlock->spin_lock, dwFlags);
 }
 
 
@@ -477,11 +451,15 @@ static VOID AppendBuffer(__BUFFER_CONTROL_BLOCK* pControlBlock,LPVOID lpBuffer,D
 	lpFreeHeader->dwFlags |= BUFFER_STATUS_FREE;
 	lpFreeHeader->lpNextBlock = lpFreeHeader->lpPrevBlock = NULL;
 	
-	//Insert the free block into free block list as the free operation.
-	ReleaseAndCombine(pControlBlock,(LPVOID)((DWORD)lpBuffer + sizeof(__FREE_BUFFER_HEADER)));
-
-	//Update total memory pool size.
-	pControlBlock->dwPoolSize += dwBuffSize;
+	{
+		DWORD dwFlags = 0;
+		__ENTER_CRITICAL_SECTION_SMP(pControlBlock->spin_lock, dwFlags);
+		//Insert the free block into free block list as the free operation.
+		ReleaseAndCombine(pControlBlock,(LPVOID)((DWORD)lpBuffer + sizeof(__FREE_BUFFER_HEADER)));
+		//Update total memory pool size.
+		pControlBlock->dwPoolSize += dwBuffSize;
+		__LEAVE_CRITICAL_SECTION_SMP(pControlBlock->spin_lock, dwFlags);
+	}
 }
 
 //

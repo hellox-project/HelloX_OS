@@ -19,7 +19,7 @@
 #define __HX_INET_H__
 
 /* For __xx types. */
-#include <TYPES.H>
+#include <types.h>
 
 //Host order to network order.
 __u32 _hx_htonl(__u32 n);

@@ -16,7 +16,7 @@
 //***********************************************************************/
 
 #ifndef __STDAFX_H__
-#include <tdAfx.h>
+#include <stdafx.h>
 #endif
 
 //Include STM32 chip headers if necessary.
@@ -24,7 +24,7 @@
 #include "stm32f10x.h"
 #endif
 
-#include "ARCH.H"
+#include "arch.h"
 #include "stdio.h"
 
 #ifdef __STM32__  //Only available under STM32 chipset.

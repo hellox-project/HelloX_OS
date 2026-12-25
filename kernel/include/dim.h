@@ -17,7 +17,7 @@
 #define __DIM_H__
 
 #include "config.h"
-#include "TYPES.H"
+#include "types.h"
 #include "ktmgr.h"
 
 #ifdef __cplusplus

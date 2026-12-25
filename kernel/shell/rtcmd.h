@@ -18,7 +18,7 @@
 #ifndef __RTCMD_H__
 #define __RTCMD_H__
 
-#include "SHELL.H"
+#include "shell.h"
 
 /* Main entry of iproute command. */
 unsigned long iproute_entry(__CMD_PARA_OBJ* lpCmdObj);

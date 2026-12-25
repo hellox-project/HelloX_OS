@@ -22,7 +22,7 @@
 #define __CST_H__
 
 #include <config.h>
-#include <TYPES.H>
+#include <types.h>
 
  /* ==================================================================
   *  Architecture-detection and pointer-width address type

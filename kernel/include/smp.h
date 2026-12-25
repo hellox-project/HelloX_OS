@@ -17,7 +17,7 @@
 #ifndef __SMP_H__
 #define __SMP_H__
 
-#include <TYPES.H>
+#include <types.h>
 #include <stdint.h> /* For common data types. */
 
 /* Get local processor's ID,it must be implemented in arch specific source code. */
@@ -56,7 +56,7 @@ unsigned long __smp_leave_critical_section(__SPIN_LOCK* sl, unsigned long dwFlag
 	BUG_ON(0xFFFFFFFF == dwFlags)
 #define __LEAVE_CRITICAL_SECTION_SMP(spin_lock,dwFlags) \
     dwFlags = __smp_leave_critical_section(&(spin_lock),dwFlags)
-#else /
+#else
 /* UP environment,just skip the spin lock. */
 #define __ENTER_CRITICAL_SECTION_SMP(spin_lock,dwFlags) \
 	__ENTER_CRITICAL_SECTION(NULL,dwFlags)
@@ -84,7 +84,11 @@ unsigned long __smp_leave_critical_section(__SPIN_LOCK* sl, unsigned long dwFlag
 
 /* General memory barriers. */
 #if defined(__CFG_SYS_SMP)
+#ifdef __GCC__
+#define __MEMORY_BARRIER() {__asm__ __volatile__("lock addl $0, (%%esp)" :: : "memory");}
+#else
 #define __MEMORY_BARRIER() {__asm lock add dword ptr [esp],0}
+#endif
 #else
 #define __MEMORY_BARRIER()
 #endif

@@ -18,7 +18,7 @@
  * RCS: @(#) $Id: strtod.c,v 1.1.1.4 2003/03/06 00:09:04 landonf Exp $
  */
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <errno.h>
 #include <stdlib.h>
 

@@ -13,7 +13,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "system.h"
 #include "types.h"
 #include "../syscall/syscall.h"

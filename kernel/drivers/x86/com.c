@@ -13,7 +13,7 @@
 //    Lines number              :
 //***********************************************************************/
  
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "stdio.h"
 #include "string.h"
 #include "com.h"
@@ -57,8 +57,11 @@
 	 __outb(0xC7, base + 2);
 	 /* Enable DTR,RTS and Interrupt. */
 	 __outb(0x0B, base + 4);
-	 /* Enable data available interrupt. */
-	 __outb(0xFF, base + 1);
+	 /* Enable data-available interrupt only; THRE is enabled on demand
+	  * by ComDeviceWrite and disabled again when the write queue drains.
+	  * Enabling every UART source here produced spurious/unhandled IRQ4
+	  * deliveries on SMP. */
+	 __outb(0x01, base + 1);
 	 /* Reset data register. */
 	 __inb(base);
 
@@ -188,21 +191,22 @@
  static BOOL COMIntHandler(LPVOID lpESP, LPVOID lpParam)
  {
 	 __COM_CONTROL_BLOCK* pCtrlBlock = (__COM_CONTROL_BLOCK*)lpParam;
-	 UCHAR isr = 0, lsr = 0, lcr = 0, mcr = 0, msr = 0, scr = 0, ier = 0;
+	 UCHAR isr = 0, lsr = 0;
+	 unsigned long ulFlags = 0;
 
+	 if (NULL == pCtrlBlock)
+	 {
+		 return FALSE;
+	 }
+	 /* Serialize with ComDeviceRead/Write running on another CPU. */
+	 __ENTER_CRITICAL_SECTION(NULL, ulFlags);
 	 isr = COMRecvByte(pCtrlBlock->wBasePort + 2);
 	 lsr = COMRecvByte(pCtrlBlock->wBasePort + 5);
-	 lcr = COMRecvByte(pCtrlBlock->wBasePort + 3);
-	 mcr = COMRecvByte(pCtrlBlock->wBasePort + 4);
-	 msr = COMRecvByte(pCtrlBlock->wBasePort + 6);
-	 scr = COMRecvByte(pCtrlBlock->wBasePort + 7);
-	 ier = COMRecvByte(pCtrlBlock->wBasePort + 1);
-	 //_hx_printk("COM int:isr = %X, lsr = %X, lcr = %X, mcr = %X, msr = %X, scr = %X, ier = %X.\r\n",
-	 //	 isr, lsr, lcr, mcr, msr, scr, ier);
 	 if (isr & 1)
 	 {
-		 /* No interrupt raise. */
-		 return FALSE;
+		 /* Spurious/already serviced UART interrupt: claim it anyway. */
+		 __LEAVE_CRITICAL_SECTION(NULL, ulFlags);
+		 return TRUE;
 	 }
 	 if (lsr & 1)
 	 {
@@ -214,6 +218,7 @@
 		 /* Write buffer empty. */
 		 WBIntHandler(pCtrlBlock);
 	 }
+	 __LEAVE_CRITICAL_SECTION(NULL, ulFlags);
 	 return TRUE;
  }
 

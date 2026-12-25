@@ -158,11 +158,10 @@ BOOL ResumeKernelThread(HANDLE hThread)
 		(__COMMON_OBJECT*)lpKernelThread);
 }
 
-/* Get a processor to schedule a new kernel thread to. */
-unsigned int GetScheduleCPU()
-{
-	return ProcessorManager.GetScheduleCPU();
-}
+/* Get a processor to schedule a new kernel thread to.
+ * GetScheduleCPU is implemented in smp.c(the real scheduler);
+ * a duplicate wrapper here would conflict with it at link time.
+ */
 
 /* Change a specified kernel thread's CPU affinity. */
 unsigned int ChangeAffinity(HANDLE hThread, unsigned int nAffinity)
@@ -962,9 +961,11 @@ __PHYSICAL_DEVICE* GetDevice(__IDENTIFIER* id, __PHYSICAL_DEVICE* pPrev)
 			id,
 			pPrev);
 		break;
+#ifdef __CFG_SYS_USB
 	case BUS_TYPE_USB:
 		pDevice = USBManager.GetUsbDevice(id, pPrev);
 		break;
+#endif
 	default:
 		break;
 	}

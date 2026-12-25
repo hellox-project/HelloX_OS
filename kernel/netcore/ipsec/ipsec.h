@@ -42,7 +42,7 @@
 #ifndef __IPSEC_H__
 #define __IPSEC_H__
 
-#include <types.h.>
+#include <types.h>
 
 /* Rotation operations. */
 #define ROTATE_LEFT(value, bits) ((value << bits) | (value >> (0x20 - bits)))
@@ -155,7 +155,11 @@ typedef struct ipsec_udp_hdr_struct
 
 #pragma pack(pop)
 
-int ipsec_input(unsigned char *, int, int *, int *, void *);
-int ipsec_output(unsigned char *, int, int *, int *, __u32, __u32, void *);
+/* sa.h needs the macros above,include it here(circular with sa.h,
+ * so placed after the macro definitions). */
+#include "sa.h"
+
+int ipsec_input(unsigned char *, int, int *, int *, struct db_set_netif_struct *);
+int ipsec_output(unsigned char *, int, int *, int *, __u32, __u32, struct spd_entry_struct *);
 
 #endif 

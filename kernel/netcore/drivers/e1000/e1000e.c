@@ -13,10 +13,10 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include "KAPI.H"
+#include "kapi.h"
 #include "stdlib.h"
 #include "stdio.h"
-#include "PCI_DRV.H"
+#include "pci_drv.h"
 #include "pci_ids.h"
 #include "hx_inet.h"
 

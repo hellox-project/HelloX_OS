@@ -19,8 +19,8 @@
 #ifndef __ETHMGR_H__
 #define __ETHMGR_H__
 
-#include <StdAfx.h> /* For HelloX common data types and APIs. */
-#include <TYPES.H>  /* For __atomic_t or other types. */
+#include <stdafx.h> /* For HelloX common data types and APIs. */
+#include <types.h>  /* For __atomic_t or other types. */
 #include "netcfg.h"
 #include "genif.h"
 

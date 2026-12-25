@@ -18,7 +18,7 @@
 #define __PCAP_H__
 
 #include <config.h>
-#include <TYPES.H>
+#include <types.h>
 
 /* Constants for pcap file, endian dependent. */
 #if defined(__CFG_CPU_LE)

@@ -131,7 +131,11 @@ typedef unsigned int uint32;
 typedef uint32 word32;
 
 typedef unsigned int     BignumInt;
+#ifdef __GCC__
+typedef unsigned long long BignumDblInt;
+#else
 typedef unsigned __int64 BignumDblInt;
+#endif
 typedef BignumInt* Bignum;
 
 typedef struct

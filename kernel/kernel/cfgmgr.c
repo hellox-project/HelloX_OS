@@ -14,7 +14,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <cfgmgr.h>
 #include <stdio.h>
 #include <stdlib.h>

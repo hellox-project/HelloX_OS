@@ -13,7 +13,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -214,7 +214,7 @@ static BOOL AddProcessor(uint8_t domainid, uint8_t chipid, uint8_t coreid, uint8
 		ProcessorManager.maxProcessorID = processor_id;
 	}
 	/* Set the corresponding map bit. */
-	ProcessorManager.cpuMap |= (uint64_t)(1 << processor_id);
+	ProcessorManager.cpuMap |= (uint64_t)(1ULL << processor_id);
 	__LEAVE_CRITICAL_SECTION_SMP(ProcessorManager.spin_lock, dwFlags);
 
 	/* Mark as success. */
@@ -448,7 +448,7 @@ static int GetProcessorNum()
 }
 
 /* Get a CPU id that new created kernel thread will be put on. */
-static unsigned int GetScheduleCPU()
+unsigned int GetScheduleCPU()
 {
 	static unsigned int cpuRound = 0;
 	unsigned int processorID = 0;

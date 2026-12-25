@@ -1,5 +1,5 @@
 #if 0 //comment off.
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <types.h>
 #include <kapi.h>
 #include <pthread.h>

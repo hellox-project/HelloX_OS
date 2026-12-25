@@ -223,4 +223,46 @@ static ulong inline get_timer(ulong base)
 //Round up.
 #define DIV_ROUND_UP(n,d) (((n) + (d) - 1) / (d))
 
+//u-boot style typed min/max helpers.
+#ifdef __GCC__
+#ifndef min_t
+#define min_t(type, x, y) ({ type __min1 = (x); type __min2 = (y); \
+	__min1 < __min2 ? __min1 : __min2; })
+#endif
+#ifndef max_t
+#define max_t(type, x, y) ({ type __max1 = (x); type __max2 = (y); \
+	__max1 > __max2 ? __max1 : __max2; })
+#endif
+#endif
+
+//GCC compatibility helpers(u-boot style macros).
+#ifdef __GCC__
+#ifndef __maybe_unused
+#define __maybe_unused __attribute__((unused))
+#endif
+#ifndef noinline
+#define noinline __attribute__((noinline))
+#endif
+#ifndef __aligned
+#define __aligned(x) __attribute__((aligned(x)))
+#endif
+#ifndef __weak
+#define __weak __attribute__((weak))
+#endif
+#ifndef true
+#define true 1
+#endif
+#ifndef false
+#define false 0
+#endif
+//u-boot style string helper,only usb code needs it.
+#ifndef __SIMPLE_STRTOL_DEFINED
+#define __SIMPLE_STRTOL_DEFINED
+static __inline long simple_strtol(const char* s, char** e, int base)
+{
+	return strtol(s, e, base);
+}
+#endif
+#endif
+
 #endif  //__HXADAPT_H__

@@ -15,6 +15,10 @@
 #include "hxadapt.h"
 #include "usb_defs.h"
 
+/* Forward declaration,driver model's device(it is not fully
+ * ported,the tag is only used through pointers). */
+struct udevice;
+
 /*
 * The EHCI spec says that we must align to at least 32 bytes.  However,
 * some platforms require larger alignment.
@@ -143,6 +147,7 @@ struct usb_interface {
 	__u8	no_of_ep;
 	__u8	num_altsetting;
 	__u8	act_altsetting;
+	__u8    int_processed;  //Set to 1 if the interface is scaned by USB Manager.
 
 	struct usb_endpoint_descriptor ep_desc[USB_MAXENDPOINTS];
 	/*
@@ -1175,6 +1180,13 @@ void usb_stor_reset(void);
 
 struct usb_device *usb_get_dev_index(int index);
 
+#endif
+
+/* bool is not a built-in type under freestanding compilation;the kernel
+ * uses 'int' as bool,consistent with hxadapt.h.MSVC already gets it
+ * from hxadapt.h,so only define it for the GCC build. */
+#if !defined(__cplusplus) && !defined(__MS_VC__)
+typedef int bool;
 #endif
 
 bool usb_device_has_child_on_port(struct usb_device *parent, int port);

@@ -22,7 +22,7 @@
 * Probes device for being a hub and configurate it
 */
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdio.h>

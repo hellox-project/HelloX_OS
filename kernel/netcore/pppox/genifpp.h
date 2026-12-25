@@ -17,7 +17,7 @@
 #ifndef __GENIFPP_H__
 #define __GENIFPP_H__
 
-#include "TYPES.H"
+#include "types.h"
 
 #include "genif.h"
 #include "lwip/netif.h"

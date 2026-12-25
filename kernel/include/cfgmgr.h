@@ -21,8 +21,8 @@
  * All system configurations are saved into a json file,
  * we use cJSON to manipulate this file.
  */
-#include <cJSON/cJSON.h>
-#include <KAPI.H>
+#include <cjson/cjson.h>
+#include <kapi.h>
 
 /* default config file name. */
 #define SYSTEM_CONFIG_FILE_NAME "c:\\syscfg\\syscfg.jsn"

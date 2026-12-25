@@ -18,7 +18,7 @@
 
 #if 0 //Comment off.
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <kapi.h>
 #include <stdio.h>
 #include <pthread.h>

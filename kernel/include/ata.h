@@ -19,7 +19,7 @@
 #ifndef __ATA_H__
 #define __ATA_H__
 
-#include <TYPES.H>
+#include <types.h>
 
 /* ATA command. */
 #define ATA_CMD_READ_DMA_EX  0x25

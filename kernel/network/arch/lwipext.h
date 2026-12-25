@@ -17,7 +17,7 @@
 #define __LWIPEXT_H__
 
 #include <config.h>
-#include <TYPES.H>
+#include <types.h>
 #include "proto.h"  /* for __NETWORK_PROTOCOL object. */
 
 /* 

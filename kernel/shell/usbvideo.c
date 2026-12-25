@@ -14,7 +14,7 @@
 //    Extra comment             : 
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 
 #include "kapi.h"
 #include "shell.h"

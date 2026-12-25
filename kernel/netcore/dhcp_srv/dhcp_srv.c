@@ -55,8 +55,8 @@
 
 #include <stdio.h>
 #include <stdint.h>
-#include <KAPI.H>
-#include <cJSON/cJSON.h>
+#include <kapi.h>
+#include <cjson/cjson.h>
 #include <lwip/sockets.h>
 
 #include "hx_inet.h"

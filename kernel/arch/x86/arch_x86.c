@@ -14,7 +14,7 @@
 //    Lines number              :
 //***********************************************************************/
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <mlayout.h>
 #include <process.h>
 #include <arch.h>
@@ -27,6 +27,7 @@
 #if defined(__CFG_SYS_SMP)
 #include "acpi.h"
 #include "smpx86.h"
+#include "smp_diag.h"
 #endif
 
 #ifdef __I386__  //Only available in x86 based PC platform.
@@ -129,6 +130,14 @@ BOOL __copy_from_user(__VIRTUAL_MEMORY_MANAGER* pVmmMgr, LPVOID pKernelStart, LP
 	__DISABLE_LOCAL_INTERRUPT(ulFlags);
 	/* Use the specified VMM's pdr. */
 	__pdr = (unsigned long)pVmmMgr->lpPageIndexMgr->lpPdAddress;
+#ifdef __GCC__
+	{
+		unsigned long old_pdr = __pdr;
+		__asm__ __volatile__("movl %%cr3, %0" : "=r" (old_pdr) :: "memory");
+		__pdr = old_pdr;
+		__asm__ __volatile__("movl %0, %%cr3" :: "r" (__pdr) : "memory");
+	}
+#else
 	__asm {
 		push eax
 		push ebx
@@ -139,14 +148,19 @@ BOOL __copy_from_user(__VIRTUAL_MEMORY_MANAGER* pVmmMgr, LPVOID pKernelStart, LP
 		pop ebx
 		pop eax
 	}
+#endif
 	memcpy(pKernelStart, pUserStart, length);
 	/* Restore the previous PDR. */
+#ifdef __GCC__
+	__asm__ __volatile__("movl %0, %%cr3" :: "r" (__pdr) : "memory");
+#else
 	__asm {
 		push eax
 		mov eax, __pdr
 		mov cr3, eax
 		pop eax
 	}
+#endif
 	__RESTORE_LOCAL_INTERRUPT(ulFlags);
 	return TRUE;
 }
@@ -165,6 +179,14 @@ BOOL __copy_to_user(__VIRTUAL_MEMORY_MANAGER* pVmmMgr, LPVOID pKernelStart, LPVO
 	__DISABLE_LOCAL_INTERRUPT(ulFlags);
 	/* Use the specified VMM's pdr. */
 	__pdr = (unsigned long)pVmmMgr->lpPageIndexMgr->lpPdAddress;
+#ifdef __GCC__
+	{
+		unsigned long old_pdr = __pdr;
+		__asm__ __volatile__("movl %%cr3, %0" : "=r" (old_pdr) :: "memory");
+		__pdr = old_pdr;
+		__asm__ __volatile__("movl %0, %%cr3" :: "r" (__pdr) : "memory");
+	}
+#else
 	__asm {
 		push eax
 		push ebx
@@ -175,14 +197,19 @@ BOOL __copy_to_user(__VIRTUAL_MEMORY_MANAGER* pVmmMgr, LPVOID pKernelStart, LPVO
 		pop ebx
 		pop eax
 	}
+#endif
 	memcpy(pUserStart, pKernelStart, length);
 	/* Restore the previous PDR. */
+#ifdef __GCC__
+	__asm__ __volatile__("movl %0, %%cr3" :: "r" (__pdr) : "memory");
+#else
 	__asm {
 		push eax
 		mov eax, __pdr
 		mov cr3, eax
 		pop eax
 	}
+#endif
 	__RESTORE_LOCAL_INTERRUPT(ulFlags);
 	return TRUE;
 }
@@ -219,11 +246,15 @@ static __load_tr(int tss_index)
 	int tr_val = tss_index * 8;
 	tr_val += 10 * 8; /* 10 GDT entries above TSS. */
 	tr_val |= 3; /* Set RPL as 3. */
+#ifdef __GCC__
+	__asm__ __volatile__("ltr %w0" :: "r" (tr_val) : "memory");
+#else
 	__asm {
 		xor eax,eax
 		mov eax,tr_val
 		ltr ax
 	}
+#endif
 }
 
 /*
@@ -402,9 +433,9 @@ static __EXCEPTION_TABLE __ExcepTable[MAX_EXCEP_TABLE_SIZE] = {
 };
 
 //Exception specific operations.
-static VOID ExcepSpecificOps(LPVOID pESP, UCHAR ucVector)
+static DWORD ExcepSpecificOps(LPVOID pESP, UCHAR ucVector)
 {
-	DWORD excepAddr;
+	DWORD excepAddr = 0;
 
 	/* Show exception address if page fault. */
 	if (14 == ucVector)
@@ -427,6 +458,7 @@ static VOID ExcepSpecificOps(LPVOID pESP, UCHAR ucVector)
 #endif
 		_hx_printf("  Exception addr: 0x%X.\r\n", excepAddr);
 	}
+	return excepAddr;
 }
 
 /* Exception handler,for x86. */
@@ -440,24 +472,33 @@ void PSExcepHandler(LPVOID pESP, UCHAR ucVector)
 	}
 	/* Show general information about the exception. */
 	_hx_printf("  Exception Desc: %s.\r\n", __ExcepTable[ucVector].description);
-	if (__ExcepTable[ucVector].bErrorCode)
 	{
-		/* Error code is pushed into stack by cpu. */
-		_hx_printf("  Error Code: 0x%X.\r\n", *((DWORD*)pESP + 7));
-		_hx_printf("  EIP: 0x%X.\r\n", *((DWORD*)pESP + 8));
-		_hx_printf("  CS: 0x%X.\r\n", *((DWORD*)pESP + 9));
-		_hx_printf("  EFlags: 0x%X.\r\n", *((DWORD*)pESP + 10));
+		DWORD eip = 0, error = 0, cr2 = 0;
+		if (__ExcepTable[ucVector].bErrorCode)
+		{
+			/* Error code is pushed into stack by cpu. */
+			error = *((DWORD*)pESP + 7);
+			eip = *((DWORD*)pESP + 8);
+			_hx_printf("  Error Code: 0x%X.\r\n", error);
+			_hx_printf("  EIP: 0x%X.\r\n", eip);
+			_hx_printf("  CS: 0x%X.\r\n", *((DWORD*)pESP + 9));
+			_hx_printf("  EFlags: 0x%X.\r\n", *((DWORD*)pESP + 10));
+		}
+		else
+		{
+			/* No error code specified. */
+			eip = *((DWORD*)pESP + 7);
+			_hx_printf("  EIP: 0x%X.\r\n", eip);
+			_hx_printf("  CS: 0x%X.\r\n", *((DWORD*)pESP + 8));
+			_hx_printf("  EFlags: 0x%X.\r\n", *((DWORD*)pESP + 9));
+		}
+		_hx_printf("  ESP: 0x%X.\r\n", (DWORD)pESP);
+		/* Call exception specific handler. */
+		cr2 = ExcepSpecificOps(pESP, ucVector);
+#if HX_SMP_DIAG
+		SmpDiagRecordException(__CURRENT_PROCESSOR_ID, ucVector, eip, cr2, error);
+#endif
 	}
-	else
-	{
-		/* No error code specified. */
-		_hx_printf("  EIP: 0x%X.\r\n", *((DWORD*)pESP + 7));
-		_hx_printf("  CS: 0x%X.\r\n", *((DWORD*)pESP + 8));
-		_hx_printf("  EFlags: 0x%X.\r\n", *((DWORD*)pESP + 9));
-	}
-
-	/* Call exception specific handler. */
-	ExcepSpecificOps(pESP, ucVector);
 	return;
 }
 
@@ -469,24 +510,25 @@ void PSExcepHandler(LPVOID pESP, UCHAR ucVector)
  */
 #ifndef __GCC__
 __declspec(naked)
+#else
+__attribute__((noinline))
 #endif
 static void __switchto_kernel(__KERNEL_THREAD_CONTEXT* lpContext)
 {
 #ifdef __GCC__
-	__asm__ (
-	".code32						\n\t "
-	"pushl 	%%ebp					\n\t"
-	"movl	%%esp,	%%ebp			\n\t"
-	"movl	0x08(%%ebp),	%%esp	\n\t"
-	"popl	%%ebp	\n\t"
-	"popl	%%edi	\n\t"
-	"popl	%%esi	\n\t"
-	"popl	%%edx	\n\t"
-	"popl	%%ecx	\n\t"
-	"popl	%%ebx	\n\t"
+	__asm__ __volatile__(
+	"movl	%0,	%%esp			\n\t"
+	"popl	%%ebp					\n\t"
+	"popl	%%edi					\n\t"
+	"popl	%%esi					\n\t"
+	"popl	%%edx					\n\t"
+	"popl	%%ecx					\n\t"
+	"popl	%%ebx					\n\t"
 	"popl	%%eax			\n\t"
 	"iret					\n\t"
-	:	:
+	:
+	: "r"(lpContext)
+	: "memory"
 	);
 #else
 	__asm{
@@ -510,8 +552,34 @@ static void __switchto_kernel(__KERNEL_THREAD_CONTEXT* lpContext)
 * The content of CS/DS/ES/FS/GS/SS registers are changed
 * to user,comparing to the __switchto_kernel routine.
 */
-__declspec(naked) static void __switchto_user(__KERNEL_THREAD_CONTEXT* lpContext)
+#ifndef __GCC__
+__declspec(naked)
+#else
+__attribute__((noinline))
+#endif
+static void __switchto_user(__KERNEL_THREAD_CONTEXT* lpContext)
 {
+#ifdef __GCC__
+	__asm__ __volatile__(
+	"movl	%0,	%%esp			\n\t"
+	"movw	$0x4b,	%%ax			\n\t"
+	"movw	%%ax,	%%ds			\n\t"
+	"movw	%%ax,	%%es			\n\t"
+	"movw	%%ax,	%%fs			\n\t"
+	"movw	%%ax,	%%gs			\n\t"
+	"popl	%%ebp					\n\t"
+	"popl	%%edi					\n\t"
+	"popl	%%esi					\n\t"
+	"popl	%%edx					\n\t"
+	"popl	%%ecx					\n\t"
+	"popl	%%ebx					\n\t"
+	"popl	%%eax			\n\t"
+	"iret					\n\t"
+	:
+	: "r"(lpContext)
+	: "memory"
+	);
+#else
 	__asm {
 		push ebp
 		mov ebp, esp
@@ -530,6 +598,7 @@ __declspec(naked) static void __switchto_user(__KERNEL_THREAD_CONTEXT* lpContext
 		pop eax
 		iretd
 	}
+#endif
 }
 
 /* 
@@ -541,12 +610,16 @@ __declspec(naked) static void __switchto_user(__KERNEL_THREAD_CONTEXT* lpContext
 static void __switch_pdr(unsigned long __pdr)
 {
 	/* Set it into CR3 register. */
+#ifdef __GCC__
+	__asm__ __volatile__("movl %0, %%cr3" :: "r" (__pdr) : "memory");
+#else
 	__asm {
 		push eax
 		mov eax, __pdr
 		mov cr3, eax
 		pop eax
 	}
+#endif
 }
 
 /*
@@ -632,6 +705,14 @@ void __SwitchTo(__KERNEL_THREAD_OBJECT* pPrev, __KERNEL_THREAD_OBJECT* pNext)
 /* Acknowledge the default interrupt controller,which is PIC 8259. */
 void __AckDefaultInterrupt()
 {
+#ifdef __GCC__
+	__asm__ __volatile__(
+		"movb $0x20, %%al	\n\t"  //Dismiss interrupt controller.
+		"out %%al, $0x20	\n\t"
+		"out %%al, $0xa0	\n\t"
+		: :
+		: "eax", "memory");
+#else
 	__asm {
 		push eax
 		mov al, 0x20  //Dismiss interrupt controller.
@@ -639,6 +720,7 @@ void __AckDefaultInterrupt()
 		out 0xa0, al
 		pop eax
 	}
+#endif
 }
 
 /*
@@ -649,6 +731,49 @@ void __AckDefaultInterrupt()
  * The three variables,are used as temporary space to store registers of
  * current kernel thread in process of saving context.
  */
+#ifdef __GCC__
+/*
+ * GCC can not declare a naked function on i386,so the whole routine
+ * is implemented as top level assembly below,with the same stack
+ * layout as the MSVC version.
+ */
+extern void __local_SaveAndSwitch(
+	__KERNEL_THREAD_CONTEXT** lppOldContext,
+	__KERNEL_THREAD_OBJECT* pNextThread,
+	unsigned long _t_ebp,
+	unsigned long _t_eip,
+	unsigned long _t_eax);
+
+__asm__(
+	".text								\n"
+	".balign	4						\n"
+	".globl	__local_SaveAndSwitch		\n"
+	"__local_SaveAndSwitch:				\n"
+	"	movl	%ebp, 12(%esp)			\n"	/* Save current EBP into _t_ebp. */
+	"	movl	%eax, 20(%esp)			\n"	/* Save current EAX into _t_eax. */
+	"	movl	%esp, %ebp				\n"	/* Establish the stack frame. */
+	"	popl	16(%ebp)				\n"	/* Save return address(EIP) into _t_eip. */
+	"	pushf							\n"	/* Save flags register. */
+	"	movw	%cs, %ax				\n"
+	"	pushl	%eax					\n"	/* Save CS. */
+	"	pushl	16(%ebp)				\n"	/* Store return address into stack. */
+	"	movl	20(%ebp), %eax			\n"
+	"	pushl	%eax					\n"	/* Store EAX into stack. */
+	"	pushl	%ebx					\n"	/* Save all other registers except EBP. */
+	"	pushl	%ecx					\n"
+	"	pushl	%edx					\n"
+	"	pushl	%esi					\n"
+	"	pushl	%edi					\n"
+	"	pushl	12(%ebp)				\n"	/* Save the original EBP register. */
+	"	movl	4(%ebp), %ebx			\n"
+	"	movl	%esp, (%ebx)			\n"	/* Save stack top into context pointer. */
+	"	movl	8(%ebp), %ebx			\n"	/* Call __SwitchTo to switch to the new thread. */
+	"	pushl	%ebx					\n"
+	"	xorl	%ebx, %ebx				\n"
+	"	pushl	%ebx					\n"
+	"	call	__SwitchTo				\n"
+	);
+#else
 static __declspec(naked) VOID __cdecl __local_SaveAndSwitch(
 	__KERNEL_THREAD_CONTEXT** lppOldContext,
 	__KERNEL_THREAD_OBJECT* pNextThread,
@@ -701,6 +826,7 @@ static __declspec(naked) VOID __cdecl __local_SaveAndSwitch(
 		call __SwitchTo
 	}
 }
+#endif
 
 #if 0
 static __declspec(naked) VOID __cdecl __local_SaveAndSwitch(
@@ -798,6 +924,8 @@ static DWORD dwTmpEbp = 0;
 //
 #ifndef __GCC__
 __declspec(naked)
+#else
+__attribute__((noinline))
 #endif
 VOID __SaveAndSwitch(__KERNEL_THREAD_CONTEXT** lppOldContext,__KERNEL_THREAD_CONTEXT** lppNewContext)
 {
@@ -886,6 +1014,17 @@ VOID __SaveAndSwitch(__KERNEL_THREAD_CONTEXT** lppOldContext,__KERNEL_THREAD_CON
  */
 VOID EnableVMM(unsigned long* pdAddr)
 {
+#ifdef __GCC__
+	unsigned long addr = (unsigned long)pdAddr;
+	__asm__ __volatile__(
+		"movl %0, %%cr3				\n\t"
+		"movl %%cr0, %%eax			\n\t"
+		"orl $0x80000000, %%eax		\n\t"
+		"movl %%eax, %%cr0			\n\t"
+		:
+		: "r" (addr)
+		: "eax", "memory");
+#else
 	__asm{
 		push eax
 		mov eax,pdAddr
@@ -895,6 +1034,7 @@ VOID EnableVMM(unsigned long* pdAddr)
 		mov cr0,eax
 		pop eax
 	}
+#endif
 }
 
 //Halt current CPU in case of IDLE,it will be called by IDLE thread.
@@ -1052,24 +1192,16 @@ uint64_t __GetCPUTSC()
 VOID __GetTsc(__U64* lpResult)
 {
 #ifdef __GCC__
-	__asm__(
-		".code32		\n\t"
-		"pushl	%%ebp	\n\t"
-		"movl	%%esp,	%%ebp	\n\t"
-		"pushl 	%%eax	\n\t"
-		"pushl	%%edx	\n\t"
-		"pushl	%%ebx	\n\t"
-		"rdtsc			\n\t"
-		"movl	0x08(%%ebp),	%%ebx	\n\t"
-		"movl	%%eax,			(%%ebx)	\n\t"
-		"movl	%%edx,		0x04(%%ebx)	\n\t"
-		"popl	%%ebx	\n\t"
-		"popl	%%edx	\n\t"
-		"popl	%%eax	\n\t"
-		"popl	%%ebp	\n\t"
-		"ret			\n\t"
-			::
-	);
+	uint32_t dwLow = 0;
+	uint32_t dwHigh = 0;
+
+	__asm__ __volatile__(
+		"rdtsc"
+		: "=a"(dwLow), "=d"(dwHigh)
+		:
+		: "memory");
+	lpResult->dwLowPart = dwLow;
+	lpResult->dwHighPart = dwHigh;
 #else
 	__asm{
 		push eax
@@ -1268,6 +1400,8 @@ VOID __outw(WORD wVal,WORD wPort)
 
 #ifndef __GCC__
 __declspec(naked)
+#else
+__attribute__((noinline))
 #endif
 VOID __inws(BYTE* pBuffer,DWORD dwBuffLen,WORD wPort)
 {
@@ -1320,6 +1454,8 @@ VOID __inws(BYTE* pBuffer,DWORD dwBuffLen,WORD wPort)
 
 #ifndef __GCC__
 __declspec(naked)
+#else
+__attribute__((noinline))
 #endif
 VOID __outws(BYTE* pBuffer,DWORD dwBuffLen,WORD wPort)
 {
@@ -1332,7 +1468,11 @@ VOID __outws(BYTE* pBuffer,DWORD dwBuffLen,WORD wPort)
 	" pushl %%ecx                           \n\t"
 	" pushl %%edx                           \n\t"
 	" pushl %%esi                           \n\t"
+	" movl 0x08(%%ebp), %%esi			\n\t"
+	" movl 0x0c(%%ebp), %%ecx			\n\t"
+	" shrl $0x01, %%ecx			\n\t"
 	" movw 0x10(%%ebp), %%dx			\n\t"
+	" cld					\n\t"
 	" rep outsw                        	\n\t"
 	" popl %%esi                            \n\t"
 	" popl %%edx                            \n\t"

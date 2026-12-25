@@ -32,7 +32,7 @@
 * only been tested with USB memory sticks.
 */
 
-#include <StdAfx.h>
+#include <stdafx.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdio.h>

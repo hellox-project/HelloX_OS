@@ -18,7 +18,7 @@
 #ifndef __VTICMD_H__
 #define __VTICMD_H__
 
-#include "SHELL.H"
+#include "shell.h"
 
 /* Main entry of vti command. */
 unsigned long vti_entry(__CMD_PARA_OBJ* lpCmdObj);
