@@ -33,6 +33,7 @@
 #include "buffmgr.h"
 #include "smp.h"
 #include "dbm.h"
+#include "smp_diag.h"
 
 #include "../shell/shell.h"
 #include "../shell/stat_s.h"
@@ -106,6 +107,9 @@ static void __OS_Entry_BSP()
 	 */
 #ifdef __I386__
 	InitializeVGA();
+#endif
+#if HX_SMP_DIAG
+	SmpDiagInit();
 #endif
 
 	/* 
@@ -563,7 +567,11 @@ static void __OS_Entry_BSP()
 	}
 
 	/* Start schedule the kernel thread(s) in ready queue. */
-	KernelThreadManager.StartScheduling();
+	if (!KernelThreadManager.StartScheduling())
+	{
+		pszErrorMsg = "INIT ERROR: KernelThreadManager.StartScheduling failed.";
+		goto __TERMINAL;
+	}
 
 	/* 
 	 * The following code should never be executed if anything is in place.
@@ -592,6 +600,9 @@ static void __OS_Entry_AP()
 	__KERNEL_THREAD_OBJECT* lpIdleThread = NULL;
 	void* ptr = NULL;
 
+#if HX_SMP_DIAG
+	SmpDiagSetStage((unsigned int)cpuID, SMP_DIAG_STAGE_ENTRY);
+#endif
 	/* Show a banner. */
 	//_hx_printk("Start processor[%d] and intialize it...\r\n", cpuID);
 
@@ -601,6 +612,9 @@ static void __OS_Entry_AP()
 	BUG_ON(NULL == lpVirtualMemoryMgr->lpPageIndexMgr);
 	BUG_ON(NULL == lpVirtualMemoryMgr->lpPageIndexMgr->lpPdAddress);
 	EnableVMM(lpVirtualMemoryMgr->lpPageIndexMgr->lpPdAddress);
+#if HX_SMP_DIAG
+	SmpDiagSetStage((unsigned int)cpuID, SMP_DIAG_STAGE_VMM);
+#endif
 #endif
 
 	/* Initialize AP related hardware. */
@@ -608,8 +622,14 @@ static void __OS_Entry_AP()
 	{
 		_hx_printk("Failed to initialize AP[%d]'s hardware.\r\n",
 			__CURRENT_PROCESSOR_ID);
+#if HX_SMP_DIAG
+		SmpDiagSetStage((unsigned int)cpuID, SMP_DIAG_STAGE_FAILED);
+#endif
 		goto __TERMINAL;
 	}
+#if HX_SMP_DIAG
+	SmpDiagSetStage((unsigned int)cpuID, SMP_DIAG_STAGE_APIC);
+#endif
 
 #if defined(__CFG_SYS_PROCESS)
 	/* Initializes CPU specific task management function. */
@@ -617,8 +637,14 @@ static void __OS_Entry_AP()
 	{
 		_hx_printk("Failed to intialize AP[%d]'s task.\r\n",
 			__CURRENT_PROCESSOR_ID);
+#if HX_SMP_DIAG
+		SmpDiagSetStage((unsigned int)cpuID, SMP_DIAG_STAGE_FAILED);
+#endif
 		goto __TERMINAL;
 	}
+#if HX_SMP_DIAG
+	SmpDiagSetStage((unsigned int)cpuID, SMP_DIAG_STAGE_TASK);
+#endif
 #endif
 
 	/* Create idle thread for the current CPU. */
@@ -637,8 +663,14 @@ static void __OS_Entry_AP()
 	{
 		_hx_printk("Can not create SystemIdle kernel thread on CPU[%d].",
 			__CURRENT_PROCESSOR_ID);
+#if HX_SMP_DIAG
+		SmpDiagSetStage((unsigned int)cpuID, SMP_DIAG_STAGE_FAILED);
+#endif
 		goto __TERMINAL;
 	}
+#if HX_SMP_DIAG
+	SmpDiagSetStage((unsigned int)cpuID, SMP_DIAG_STAGE_IDLE);
+#endif
 	/*
 	* Save current processor's IDLE thread's handle to
 	* the corresponding slot in KernelThreadManager object.
@@ -657,7 +689,12 @@ static void __OS_Entry_AP()
 	 * It means fatal error if return from it,just goto __TERMINAL
 	 * to enter halt state.
 	 */
-	KernelThreadManager.StartScheduling();
+	if (!KernelThreadManager.StartScheduling())
+	{
+		_hx_printk("Failed to start scheduling on AP[%d].\r\n",
+			__CURRENT_PROCESSOR_ID);
+		goto __TERMINAL;
+	}
 
 	/* Any falt or error will jump here to halt. */
 __TERMINAL:

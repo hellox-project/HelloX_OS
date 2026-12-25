@@ -214,7 +214,7 @@ static BOOL AddProcessor(uint8_t domainid, uint8_t chipid, uint8_t coreid, uint8
 		ProcessorManager.maxProcessorID = processor_id;
 	}
 	/* Set the corresponding map bit. */
-	ProcessorManager.cpuMap |= (uint64_t)(1 << processor_id);
+	ProcessorManager.cpuMap |= (uint64_t)(1ULL << processor_id);
 	__LEAVE_CRITICAL_SECTION_SMP(ProcessorManager.spin_lock, dwFlags);
 
 	/* Mark as success. */

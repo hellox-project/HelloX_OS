@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import (  # noqa: E402
     HarnessError, QemuMachine, make_newldr_boot_disk, ROOT,
+    wait_for_boot_background,
 )
 
 FORBIDDEN = [
@@ -62,6 +63,7 @@ def main():
                 raise HarnessError(f"forbidden boot output: {token!r}")
         print("[qemu/network] e1000 + lwIP initialization OK")
 
+        wait_for_boot_background(qemu)
         qemu.wait_quiet(quiet_for=1.0, timeout=10.0)
 
         cleared = False

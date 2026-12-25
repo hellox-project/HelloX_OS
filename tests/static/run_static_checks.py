@@ -213,6 +213,87 @@ def inventory_check():
     print("\n".join(lines[:20]))
 
 
+def smp_static_check():
+    """Verify the invariants that keep SMP builds safe and diagnosable."""
+    print("[static] Checking SMP static invariants...")
+    findings = []
+
+    def need(cond, msg):
+        if not cond:
+            findings.append(msg)
+
+    apic_h = (KERNEL / "arch/x86/apic.h").read_text(errors="ignore")
+    vectors = {}
+    for name in ("INTERRUPT_VECTOR_APICTMR", "INTERRUPT_VECTOR_IPI_IS",
+                 "INTERRUPT_VECTOR_IPI_TLBF"):
+        m = re.search(rf"#define\s+{name}\s+(0x[0-9a-fA-F]+|\d+)", apic_h)
+        if m:
+            vectors[name] = int(m.group(1), 0)
+    need(len(vectors) == 3, f"APIC vectors parse failed: {vectors}")
+    for name, vec in vectors.items():
+        need(not (0x20 <= vec <= 0x2F), f"{name}=0x{vec:x} overlaps PIC")
+    need(len(set(vectors.values())) == len(vectors),
+         f"APIC vectors not distinct: {vectors}")
+
+    miniker = (KERNEL / "arch/x86/miniker.asm").read_text(errors="ignore")
+    for sym in ("np_apic_tmr", "np_apic_ipi", "np_apic_tlb",
+                "gl_apic_int_stub"):
+        need(sym in miniker, f"miniker.asm missing {sym}")
+    need("times 60 dd np_inth_tmp" in miniker,
+         "miniker.asm IDT table split for vectors 0x40..0x42 missing")
+
+    idebase = (KERNEL / "drivers/x86/idebase.c").read_text(errors="ignore")
+    need("BIOSReadSector(" not in idebase and
+         "BIOSWriteSector(" not in idebase,
+         "idebase.c still calls BIOS disk services")
+    need("ide_spin_lock" in idebase, "idebase.c IDE PIO lock missing")
+
+    realinit = (KERNEL / "arch/x86/realinit.asm").read_text(errors="ignore")
+    try:
+        start = realinit.index("__REALCODE_BEGIN:")
+        end = realinit.index("__BIOS_BEGIN:", start)
+        block = realinit[start:end]
+        need("call __REINIT_8259_EX" not in block,
+             "BIOS agent still calls __REINIT_8259_EX")
+        need("sti" not in block, "BIOS agent enables interrupts")
+        pm = realinit.index("__PM_BEGIN:")
+        mret = re.search(r"\bret\b[^\n]*Return to master",
+                         realinit[pm:])
+        pm_end = pm + mret.end() if mret else pm + 1200
+        ret_block = realinit[pm:pm_end]
+        need("np_init8259" not in ret_block and
+             not re.search(r"\bcall\s+ebx\b", ret_block),
+             "BIOS return path still reprograms shared PIC")
+    except ValueError as exc:
+        findings.append(f"realinit.asm layout check failed: {exc}")
+
+    syn = (KERNEL / "arch/x86/syn_mech.h").read_text(errors="ignore")
+    need("__legacy_crit_lock" in syn,
+         "legacy SMP critical section lock missing")
+    need("__ENTER_CRITICAL_SECTION_UP(NULL,dwFlags)" not in
+         syn.split("#else", 1)[0],
+         "legacy critical section still aliases UP path under SMP")
+
+    kmem = (KERNEL / "kernel/kmemmgr.c").read_text(errors="ignore")
+    need("g_4kPoolSpinLock" in kmem, "4K allocator lock missing")
+    fbl = (KERNEL / "kernel/mem_fbl.c").read_text(errors="ignore")
+    need("ReleaseAndCombine(pControlBlock, lpBuffer);" in fbl,
+         "FBL free path changed unexpectedly")
+
+    shell = (KERNEL / "shell/shell.c").read_text(errors="ignore")
+    need("smpstat" in shell and "SmpDiagShow" in shell,
+         "smpstat shell diagnostics command missing")
+
+    out_lines = ["SMP static checks: " +
+                 ("PASS" if not findings else "FAIL")]
+    out_lines.extend(f"  FAIL: {f}" for f in findings)
+    (OUT / "smp_static.txt").write_text("\n".join(out_lines) + "\n")
+    print("\n".join(out_lines))
+    if findings:
+        raise RuntimeError("SMP static invariants failed: " +
+                           "; ".join(findings[:5]))
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -220,6 +301,7 @@ def main():
     analyzer_warnings = analyzer_check()
     nfuncs, unbounded, large = stack_usage_check()
     inventory_check()
+    smp_static_check()
     print(f"[static] SUMMARY: analyzer_warnings={analyzer_warnings}, "
           f"stack_functions={nfuncs}, dynamic_unbounded={unbounded}, "
           f"frames_ge_4k={large}")

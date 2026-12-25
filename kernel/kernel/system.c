@@ -18,6 +18,7 @@
 #include "stdio.h"
 #include "ktmsg.h"
 #include "hellocn.h"
+#include "smp_diag.h"
 
 #ifdef __I386__
 #include "../arch/x86/bios.h"
@@ -1272,6 +1273,9 @@ VOID GeneralIntHandler(DWORD dwVector,LPVOID lpEsp)
 
 	/* Save current interrupt or exception vector value. */
 	System.ucCurrInt[processor_id] = ucVector;
+#if HX_SMP_DIAG
+	SmpDiagRecordInterrupt(processor_id, ucVector);
+#endif
 
 	if(IS_EXCEPTION(ucVector))  //Exception.
 	{

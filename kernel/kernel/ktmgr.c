@@ -24,6 +24,7 @@
 #include "stdio.h"
 #include "stdlib.h"
 #include "ktmgr.h"
+#include "smp_diag.h"
 
 //
 //Pre-declare for extern global routines,these routines may
@@ -788,6 +789,9 @@ static VOID ScheduleFromProc(__KERNEL_THREAD_CONTEXT* lpContext)
 	__KERNEL_THREAD_OBJECT* lpNew = NULL;
 	unsigned long ulFlags = 0;
 
+#if HX_SMP_DIAG
+	SmpDiagRecordSchedule(__CURRENT_PROCESSOR_ID);
+#endif
 	/* 
 	 * The following procedure must not be interrupted by local
 	 * interrupt.
@@ -943,6 +947,9 @@ static VOID ScheduleFromInt(__COMMON_OBJECT* lpThis,LPVOID lpESP)
 	{
 		return;
 	}
+#if HX_SMP_DIAG
+	SmpDiagRecordSchedule(__CURRENT_PROCESSOR_ID);
+#endif
 
 	lpCurrentThread = __CURRENT_KERNEL_THREAD;
 	if(NULL == lpCurrentThread)
@@ -1886,6 +1893,8 @@ static BOOL StartScheduling()
 #if defined(__CFG_SYS_SMP)
 	uint64_t cpuStartFlags = 0;
 	unsigned long ulFlags = 0;
+	unsigned long waitLoops = 0;
+	unsigned int cpuID = __CURRENT_PROCESSOR_ID;
 #endif 
 
 	/* 
@@ -1894,12 +1903,20 @@ static BOOL StartScheduling()
 	 */
 	BUG_ON(NULL != __CURRENT_KERNEL_THREAD);
 #if defined(__CFG_SYS_SMP)
+	if (cpuID >= MAX_CPU_NUM)
+	{
+		_hx_printk("SMP ERROR: invalid processor id %d.\r\n", cpuID);
+		return FALSE;
+	}
+#if HX_SMP_DIAG
+	SmpDiagSetOnline(cpuID, SMP_DIAG_STAGE_READY);
+#endif
 	/* 
 	 * Mark the current CPU's start flag to 1,indicates the current
 	 * CPU is ready to schedule.
 	 */
 	__ENTER_CRITICAL_SECTION_SMP(KernelThreadManager.spin_lock, ulFlags);
-	KernelThreadManager.cpuStartFlags |= (uint64_t)(1 << __CURRENT_PROCESSOR_ID);
+	KernelThreadManager.cpuStartFlags |= ((uint64_t)1 << cpuID);
 	__LEAVE_CRITICAL_SECTION_SMP(KernelThreadManager.spin_lock, ulFlags);
 
 	/* Wait all CPU(s) in system ready to schedule. */
@@ -1915,7 +1932,29 @@ static BOOL StartScheduling()
 		}
 		__LEAVE_CRITICAL_SECTION_SMP(KernelThreadManager.spin_lock, ulFlags);
 		__MicroDelay(10);
+		waitLoops++;
+		if (waitLoops > 1000000UL)
+		{
+			_hx_printk("SMP ERROR: CPU[%d] AP boot timeout, cpuMap=0x%X%08X, startFlags=0x%X%08X.\r\n",
+				cpuID,
+				(unsigned int)(cpuStartFlags >> 32),
+				(unsigned int)cpuStartFlags,
+				(unsigned int)(KernelThreadManager.cpuStartFlags >> 32),
+				(unsigned int)KernelThreadManager.cpuStartFlags);
+#if HX_SMP_DIAG
+			SmpDiagMarkApBootTimeout(cpuID, cpuStartFlags,
+				KernelThreadManager.cpuStartFlags);
+#endif
+			return FALSE;
+		}
 	}
+#if HX_SMP_DIAG
+	if (__CURRENT_PROCESSOR_IS_BSP())
+	{
+		_hx_printk("SMP: %d CPU(s) online, AP boot complete.\r\n",
+			ProcessorManager.GetProcessorNum());
+	}
+#endif
 #endif //__CFG_SYS_SMP.
 
 	/* Mark the end of system initialization. */
@@ -1937,6 +1976,9 @@ static BOOL StartScheduling()
 	_hx_printk("CPU[%d]: Switch to kernel thread[%s]\r\n", 
 		__CURRENT_PROCESSOR_ID,
 		lpNextThread->KernelThreadName);
+#if HX_SMP_DIAG
+	SmpDiagRecordSchedule(__CURRENT_PROCESSOR_ID);
+#endif
 	__SwitchTo(NULL, lpNextThread);
 
 	/* 

@@ -12,7 +12,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from harness import HarnessError, QemuMachine, make_newldr_boot_disk, ROOT  # noqa: E402
+from harness import (  # noqa: E402
+    HarnessError, QemuMachine, make_newldr_boot_disk, ROOT,
+    wait_for_boot_background,
+)
 
 DET_ARGS = [
     "-smp", "1",
@@ -28,11 +31,11 @@ def run_once(out, index):
     qemu = QemuMachine(boot_img, data_img=None, workdir=run_dir,
                        extra_args=DET_ARGS)
     try:
-        t0 = time.time()
+        t0 = time.monotonic()
         boot_screen = qemu.wait_for(
             lambda t: "[hellox-cli]" in t and "HelloX [Version" in t,
             timeout=30.0, desc="deterministic boot to shell")
-        boot_time = time.time() - t0
+        boot_time = time.monotonic() - t0
         for token in ("Load driver [Key board] OK.",
                       "Load driver [FAT32_FS] OK.",
                       "Load driver [IDE_HD] OK.",
@@ -40,6 +43,7 @@ def run_once(out, index):
             if token not in "\n".join(qemu.history):
                 raise HarnessError(f"missing boot marker {token!r}\n{boot_screen}")
 
+        wait_for_boot_background(qemu)
         qemu.wait_quiet(quiet_for=1.0, timeout=8.0)
         cleared = False
         for _ in range(3):

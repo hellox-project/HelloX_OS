@@ -27,6 +27,7 @@
 #if defined(__CFG_SYS_SMP)
 #include "acpi.h"
 #include "smpx86.h"
+#include "smp_diag.h"
 #endif
 
 #ifdef __I386__  //Only available in x86 based PC platform.
@@ -432,9 +433,9 @@ static __EXCEPTION_TABLE __ExcepTable[MAX_EXCEP_TABLE_SIZE] = {
 };
 
 //Exception specific operations.
-static VOID ExcepSpecificOps(LPVOID pESP, UCHAR ucVector)
+static DWORD ExcepSpecificOps(LPVOID pESP, UCHAR ucVector)
 {
-	DWORD excepAddr;
+	DWORD excepAddr = 0;
 
 	/* Show exception address if page fault. */
 	if (14 == ucVector)
@@ -457,6 +458,7 @@ static VOID ExcepSpecificOps(LPVOID pESP, UCHAR ucVector)
 #endif
 		_hx_printf("  Exception addr: 0x%X.\r\n", excepAddr);
 	}
+	return excepAddr;
 }
 
 /* Exception handler,for x86. */
@@ -470,24 +472,33 @@ void PSExcepHandler(LPVOID pESP, UCHAR ucVector)
 	}
 	/* Show general information about the exception. */
 	_hx_printf("  Exception Desc: %s.\r\n", __ExcepTable[ucVector].description);
-	if (__ExcepTable[ucVector].bErrorCode)
 	{
-		/* Error code is pushed into stack by cpu. */
-		_hx_printf("  Error Code: 0x%X.\r\n", *((DWORD*)pESP + 7));
-		_hx_printf("  EIP: 0x%X.\r\n", *((DWORD*)pESP + 8));
-		_hx_printf("  CS: 0x%X.\r\n", *((DWORD*)pESP + 9));
-		_hx_printf("  EFlags: 0x%X.\r\n", *((DWORD*)pESP + 10));
+		DWORD eip = 0, error = 0, cr2 = 0;
+		if (__ExcepTable[ucVector].bErrorCode)
+		{
+			/* Error code is pushed into stack by cpu. */
+			error = *((DWORD*)pESP + 7);
+			eip = *((DWORD*)pESP + 8);
+			_hx_printf("  Error Code: 0x%X.\r\n", error);
+			_hx_printf("  EIP: 0x%X.\r\n", eip);
+			_hx_printf("  CS: 0x%X.\r\n", *((DWORD*)pESP + 9));
+			_hx_printf("  EFlags: 0x%X.\r\n", *((DWORD*)pESP + 10));
+		}
+		else
+		{
+			/* No error code specified. */
+			eip = *((DWORD*)pESP + 7);
+			_hx_printf("  EIP: 0x%X.\r\n", eip);
+			_hx_printf("  CS: 0x%X.\r\n", *((DWORD*)pESP + 8));
+			_hx_printf("  EFlags: 0x%X.\r\n", *((DWORD*)pESP + 9));
+		}
+		_hx_printf("  ESP: 0x%X.\r\n", (DWORD)pESP);
+		/* Call exception specific handler. */
+		cr2 = ExcepSpecificOps(pESP, ucVector);
+#if HX_SMP_DIAG
+		SmpDiagRecordException(__CURRENT_PROCESSOR_ID, ucVector, eip, cr2, error);
+#endif
 	}
-	else
-	{
-		/* No error code specified. */
-		_hx_printf("  EIP: 0x%X.\r\n", *((DWORD*)pESP + 7));
-		_hx_printf("  CS: 0x%X.\r\n", *((DWORD*)pESP + 8));
-		_hx_printf("  EFlags: 0x%X.\r\n", *((DWORD*)pESP + 9));
-	}
-
-	/* Call exception specific handler. */
-	ExcepSpecificOps(pESP, ucVector);
 	return;
 }
 
@@ -1457,7 +1468,11 @@ VOID __outws(BYTE* pBuffer,DWORD dwBuffLen,WORD wPort)
 	" pushl %%ecx                           \n\t"
 	" pushl %%edx                           \n\t"
 	" pushl %%esi                           \n\t"
+	" movl 0x08(%%ebp), %%esi			\n\t"
+	" movl 0x0c(%%ebp), %%ecx			\n\t"
+	" shrl $0x01, %%ecx			\n\t"
 	" movw 0x10(%%ebp), %%dx			\n\t"
+	" cld					\n\t"
 	" rep outsw                        	\n\t"
 	" popl %%esi                            \n\t"
 	" popl %%edx                            \n\t"

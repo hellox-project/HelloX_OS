@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import (  # noqa: E402
     HarnessError, QemuMachine, make_fat32_disk, make_newldr_boot_disk, ROOT,
+    wait_for_boot_background,
 )
 
 FORBIDDEN = ["INIT ERROR", "Fault Error", "Exception", "BUG:"]
@@ -62,6 +63,7 @@ def main():
                 raise HarnessError(f"fatal output under fault injection: {token!r}")
         print("[qemu/fault] Injected I/O error handled without fatal exception")
 
+        wait_for_boot_background(qemu)
         qemu.wait_quiet(quiet_for=1.0, timeout=8.0)
         cleared = False
         for _ in range(3):

@@ -75,17 +75,22 @@
 #endif
 
 /*
- * Unified critical section operation macros,they actually refer 
- * UP or SMP version of __ENTER_CRITICAL_SECTION/__LEAVECRITICAL_SECTION,
- * according to the configuration.
+ * Unified critical section operation macros.  Under SMP the legacy callers
+ * (which mostly pass NULL as objptr) are serialized with a global spin lock
+ * and local interrupt disable; previously this macro silently aliased the
+ * UP-only cli implementation and therefore provided no cross-CPU exclusion.
+ * Keep it non-recursive: no legacy call site nests another legacy section.
  */
-//#if defined(__CFG_SYS_SMP)
-//#define __ENTER_CRITICAL_SECTION(objptr,dwFlags) __ENTER_CRITICAL_SECTION_SMP((objptr)->spin_lock,dwFlags)
-//#define __LEAVE_CRITICAL_SECTION(objptr,dwFlags) __LEAVE_CRITICAL_SECTION_SMP((objptr)->spin_lock,dwFlags)
-//#else /* UP environment. */
+#if defined(__CFG_SYS_SMP)
+extern __SPIN_LOCK __legacy_crit_lock;
+#define __ENTER_CRITICAL_SECTION(objptr,dwFlags) \
+	__ENTER_CRITICAL_SECTION_SMP(__legacy_crit_lock,dwFlags)
+#define __LEAVE_CRITICAL_SECTION(objptr,dwFlags) \
+	__LEAVE_CRITICAL_SECTION_SMP(__legacy_crit_lock,dwFlags)
+#else
 #define __ENTER_CRITICAL_SECTION(objptr,dwFlags) __ENTER_CRITICAL_SECTION_UP(NULL,dwFlags)
 #define __LEAVE_CRITICAL_SECTION(objptr,dwFlags) __LEAVE_CRITICAL_SECTION_UP(NULL,dwFlags)
-//#endif
+#endif
 
 //Interrupt enable and disable operation.
 #ifdef __I386__

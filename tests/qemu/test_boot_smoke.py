@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import (  # noqa: E402
     HarnessError, QemuMachine, fat32_offset, make_fat32_disk,
     make_newldr_boot_disk, mtools_extract, mtools_list, ROOT,
+    wait_for_boot_background,
 )
 
 FORBIDDEN_BOOT = [
@@ -76,6 +77,7 @@ def main():
         print("[qemu] Boot log and driver initialization OK")
 
         # Let late background threads (network/syslog) settle.
+        wait_for_boot_background(qemu)
         qemu.wait_quiet(quiet_for=1.0, timeout=10.0)
 
         # Flush any stale input/console race, then clear the screen.

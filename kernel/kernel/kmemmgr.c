@@ -34,6 +34,8 @@
 //
 //4K block pool controller.
 //
+/* Serialize the 4K bitmap pool across CPUs; it is a single global allocator. */
+static __SPIN_LOCK g_4kPoolSpinLock = SPIN_LOCK_INIT_VALUE;
 static __4KSIZE_BLOCK g_4kBlockPool[] = {
 	{(LPVOID)(KMEM_4KPOOL_START + 0x00000000),0x00100000,0x00000000},
 	{(LPVOID)(KMEM_4KPOOL_START + 0x00100000),0x00100000,0x00000000},
@@ -220,12 +222,14 @@ LPVOID _4kAllocate(DWORD dwSize)
 	DWORD  dwIndex       = 0;
 	DWORD  i             = 0;
 	DWORD  dwTmp         = 0;
+	unsigned long ulFlags = 0;
 
 	if((dwSize % 4096) || (!dwSize))    //If the size is not 4k's times,return false.
 		return pStartAddress;
 	if(dwSize > KMEM_MAX_4KBLOCK_SIZE)
 		return pStartAddress;
 
+	__ENTER_CRITICAL_SECTION_SMP(g_4kPoolSpinLock, ulFlags);
 	for(i = 0;i < KMEM_MAX_4K_POOL_NUM;i ++)
 	{
 		if(g_4kBlockPool[i].dwMaxBlockSize >= dwSize)  //To find the enough large block.
@@ -235,12 +239,18 @@ LPVOID _4kAllocate(DWORD dwSize)
 		}
 	}
 	if(FALSE == bFind)                  //Can not find a enough block to allocate.
+	{
+		__LEAVE_CRITICAL_SECTION_SMP(g_4kPoolSpinLock, ulFlags);
 		return pStartAddress;
+	}
 
 	dw0Num = dwSize / 4096;             //How much 4K block must be allocated.
 	dwIndex = Find0String(dw0Num,(BYTE*)&g_4kBlockPool[i].dwOccupMap[0]);
 	if(BIT_STRING_SIZE * 8 * 4 == dwIndex)
+	{
+		__LEAVE_CRITICAL_SECTION_SMP(g_4kPoolSpinLock, ulFlags);
 		return pStartAddress;           //Can not found the fitable block.
+	}
 
 	pStartAddress =  g_4kBlockPool[i].pStartAddress;
 	dwTmp = (DWORD)pStartAddress;
@@ -249,6 +259,7 @@ LPVOID _4kAllocate(DWORD dwSize)
 	//g_4kBlockPool[i].dwMaxBlockSize -= dwSize;    //Adjust the max block size.
 	SetBit(dwIndex,dw0Num,(BYTE*)&g_4kBlockPool[i].dwOccupMap[0]);  //Set the occupy bit.
 	UpdateMaxBlock(i);                    //Udjust the max block size.
+	__LEAVE_CRITICAL_SECTION_SMP(g_4kPoolSpinLock, ulFlags);
 	return pStartAddress;
 }
 
@@ -263,12 +274,14 @@ VOID _4kFree(LPVOID pStartAddress,DWORD dwSize)
 	DWORD dwStartPos  = 0x0000;
 	DWORD dw1Num      = 0x0000;
 	DWORD i           = 0;
+	unsigned long ulFlags = 0;
 
 	if((0 == dwSize)
 		|| (NULL == pStartAddress)
 		|| ((DWORD)pStartAddress % 4096))        //Parameters check.
 		return;
 
+	__ENTER_CRITICAL_SECTION_SMP(g_4kPoolSpinLock, ulFlags);
 	for(dwLoop = 0;dwLoop < KMEM_MAX_4K_POOL_NUM;dwLoop ++)
 	{
 		if((g_4kBlockPool[dwLoop].pStartAddress <= pStartAddress)
@@ -279,7 +292,10 @@ VOID _4kFree(LPVOID pStartAddress,DWORD dwSize)
 		}
 	}
 	if(FALSE == bFind)                    //Can not find the correct block.
+	{
+		__LEAVE_CRITICAL_SECTION_SMP(g_4kPoolSpinLock, ulFlags);
 		return;
+	}
 
 	dwIndex =  ((DWORD)pStartAddress - (DWORD)g_4kBlockPool[dwLoop].pStartAddress) / 4096;
 	dwStartPos = dwIndex % 32;            //Get the start position of the first 1.
@@ -299,6 +315,7 @@ VOID _4kFree(LPVOID pStartAddress,DWORD dwSize)
 	}
 
 	UpdateMaxBlock(dwLoop);        //Update the max block size.
+	__LEAVE_CRITICAL_SECTION_SMP(g_4kPoolSpinLock, ulFlags);
 }
 
 //

@@ -56,7 +56,7 @@ unsigned long __smp_leave_critical_section(__SPIN_LOCK* sl, unsigned long dwFlag
 	BUG_ON(0xFFFFFFFF == dwFlags)
 #define __LEAVE_CRITICAL_SECTION_SMP(spin_lock,dwFlags) \
     dwFlags = __smp_leave_critical_section(&(spin_lock),dwFlags)
-#else /
+#else
 /* UP environment,just skip the spin lock. */
 #define __ENTER_CRITICAL_SECTION_SMP(spin_lock,dwFlags) \
 	__ENTER_CRITICAL_SECTION(NULL,dwFlags)

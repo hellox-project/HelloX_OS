@@ -164,12 +164,25 @@ static BOOL lapicSend_IPI(__INTERRUPT_CONTROLLER* pThis, int destination, unsign
 	}
 	pBase = pThis->pBase;
 	BUG_ON(NULL == pBase);
+	/* Wait for any previous ICR delivery to drain (bit 12). */
+	{
+		DWORD loop = 0;
+		/* Local timeout: ~1,000,000 reads of the ICR. */
+		for (loop = 0; loop < 1000000UL; loop++)
+		{
+			if (0 == (__readl(pBase + LAPIC_REGISTER_ICR_LOW) & (1UL << 12)))
+			{
+				break;
+			}
+		}
+	}
 	/* OK,send general IPI now,construct high word of ICR. */
 	icr = destination;
 	icr <<= 24;
 	__writel(icr, (pBase + LAPIC_REGISTER_ICR_HIGH));
-	/* Low word of ICR. */
-	icr = INTERRUPT_VECTOR_IPI_IS;
+	/* Low word of ICR: select TLB vector for TLB shootdown, otherwise IS IPI. */
+	icr = (IPI_TYPE_TLBFLUSH == ipiType) ?
+		INTERRUPT_VECTOR_IPI_TLBF : INTERRUPT_VECTOR_IPI_IS;
 	__writel(icr, (pBase + LAPIC_REGISTER_ICR_LOW));
 	
 	bResult = TRUE;

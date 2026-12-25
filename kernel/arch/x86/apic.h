@@ -56,18 +56,23 @@
 #define LAPIC_LVT_INT_DISABLE         0x10000
 #define LAPIC_TIMER_MODE_PERIODIC     0x20000
 
-/* APIC timer's interrupt vector value. */
-#define INTERRUPT_VECTOR_APICTMR  0x2E
+/*
+ * APIC interrupt vectors.  Keep these outside the legacy 8259 PIC range
+ * 0x20..0x2F: vectors 0x2E/0x2F collided with PIC IRQ14/IRQ15 and the
+ * old APIC code also caused the PIC mask helper to unmask IRQ14/15.
+ * Vectors 0x40..0x42 have dedicated IDT stubs in miniker.asm.
+ */
+#define INTERRUPT_VECTOR_APICTMR  0x40
 /* IPI interrupt vector,for instant scheduling. */
-#define INTERRUPT_VECTOR_IPI_IS   0x2F
+#define INTERRUPT_VECTOR_IPI_IS   0x41
 /* IPI interrupt vector,for TLB flushing. */
-#define INTERRUPT_VECTOR_IPI_TLBF 0x30
+#define INTERRUPT_VECTOR_IPI_TLBF 0x42
 
 /* How many times of SYSTEM_SLICE_TIME for every APIC timer interrupt. */
 #define LAPIC_TIMER_INT_MULTIPLIXER 4
 
 /* APIC supported vector range. */
-#define APIC_INT_VECTOR_START 0x2E
-#define APIC_INT_VECTOR_END   0x30
+#define APIC_INT_VECTOR_START 0x40
+#define APIC_INT_VECTOR_END   0x42
 
 #endif //__APIC_H__

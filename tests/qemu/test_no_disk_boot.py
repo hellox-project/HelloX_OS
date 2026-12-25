@@ -12,7 +12,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from harness import HarnessError, QemuMachine, make_newldr_boot_disk, ROOT  # noqa: E402
+from harness import (  # noqa: E402
+    HarnessError, QemuMachine, make_newldr_boot_disk, ROOT,
+    wait_for_boot_background,
+)
 
 
 def main():
@@ -36,6 +39,7 @@ def main():
         qemu.wait_for(
             lambda t: "could not open logging file" in t,
             timeout=25.0, desc="syslog background thread failure message")
+        wait_for_boot_background(qemu)
         qemu.wait_quiet(quiet_for=0.8, timeout=8.0)
 
         # Shell must still accept input after the syslog thread gives up.

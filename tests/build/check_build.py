@@ -73,7 +73,8 @@ def main():
     # ELF / raw image contract
     # ------------------------------------------------------------------
     syms = parse_symbols(elf)
-    for name in ("__OS_Entry", "__bss_start", "_end"):
+    for name in ("__OS_Entry", "__bss_start", "_end",
+                 "SmpDiagShow", "__legacy_crit_lock"):
         check(name in syms, f"missing ELF symbol: {name}")
     entry = syms.get("__OS_Entry", 0)
     bss_start = syms.get("__bss_start", 0)
@@ -177,6 +178,72 @@ def main():
             check(outputs[("realinit.asm", ())] !=
                   outputs[("realinit.asm", ("-DHX_USE_NEW_LOADER",))],
                   "realinit.asm direct/newldr variants are identical")
+
+            # SMP static contract checks.
+            apic_h = (KERNEL / "arch/x86/apic.h").read_text(errors="ignore")
+            apic_vecs = {}
+            for name in ("INTERRUPT_VECTOR_APICTMR",
+                         "INTERRUPT_VECTOR_IPI_IS",
+                         "INTERRUPT_VECTOR_IPI_TLBF"):
+                m = re.search(rf"#define\s+{name}\s+(0x[0-9a-fA-F]+|\d+)",
+                              apic_h)
+                if m:
+                    apic_vecs[name] = int(m.group(1), 0)
+            check(len(apic_vecs) == 3,
+                  f"cannot parse APIC vector defines: {apic_vecs}")
+            if len(apic_vecs) == 3:
+                for name, vec in apic_vecs.items():
+                    check(not (0x20 <= vec <= 0x2F),
+                          f"{name}=0x{vec:x} collides with legacy PIC vectors")
+                check(len(set(apic_vecs.values())) == 3,
+                      f"APIC vectors not distinct: {apic_vecs}")
+
+            miniker_src = (KERNEL / "arch/x86/miniker.asm").read_text(
+                errors="ignore")
+            for sym in ("np_apic_tmr", "np_apic_ipi", "np_apic_tlb",
+                        "gl_apic_int_stub"):
+                check(sym in miniker_src,
+                      f"miniker.asm missing APIC IDT stub symbol {sym}")
+
+            idebase_src = (KERNEL / "drivers/x86/idebase.c").read_text(
+                errors="ignore")
+            check("BIOSReadSector(" not in idebase_src and
+                  "BIOSWriteSector(" not in idebase_src,
+                  "idebase.c still routes disk I/O through SMP-unsafe BIOS")
+            check("ide_spin_lock" in idebase_src,
+                  "idebase.c missing PIO spin lock")
+
+            realinit_src = (KERNEL / "arch/x86/realinit.asm").read_text(
+                errors="ignore")
+            try:
+                real_entry = realinit_src.index("__REALCODE_BEGIN:")
+                bios_begin = realinit_src.index("__BIOS_BEGIN:", real_entry)
+                real_block = realinit_src[real_entry:bios_begin]
+                check("call __REINIT_8259_EX" not in real_block,
+                      "real-mode BIOS agent still reprograms shared PIC")
+                check("sti" not in real_block,
+                      "real-mode BIOS agent enables interrupts")
+                pm_begin = realinit_src.index("__PM_BEGIN:")
+                mret = re.search(r"\bret\b[^\n]*Return to master",
+                                 realinit_src[pm_begin:])
+                pm_end = (pm_begin + mret.end() if mret
+                          else pm_begin + 1200)
+                ret_block = realinit_src[pm_begin:pm_end]
+                check("np_init8259" not in ret_block and
+                      "call ebx" not in ret_block,
+                      "BIOS return path still reprograms shared PIC")
+            except ValueError as exc:
+                check(False, f"realinit.asm SMP structure check failed: {exc}")
+
+            syn_mech = (KERNEL / "arch/x86/syn_mech.h").read_text(
+                errors="ignore")
+            check("__legacy_crit_lock" in syn_mech,
+                  "syn_mech.h missing SMP legacy critical-section lock")
+            smp_diag_h = (KERNEL / "include/smp_diag.h")
+            check(smp_diag_h.is_file(), "missing smp_diag.h diagnostics header")
+            shell_src = (KERNEL / "shell/shell.c").read_text(errors="ignore")
+            check("smpstat" in shell_src and "SmpDiagShow" in shell_src,
+                  "shell missing smpstat diagnostics command")
 
         # ------------------------------------------------------------------
         # Case-sensitive path hygiene

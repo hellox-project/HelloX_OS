@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import (  # noqa: E402
     HarnessError, QemuMachine, convert_pe_master, fat32_offset,
     make_fat32_disk, make_newldr_boot_disk, mtools_extract, mtools_list, ROOT,
+    wait_for_boot_background,
 )
 
 HELLO_CONTENT = b"HelloX Windows kernel test\r\n"
@@ -110,6 +111,7 @@ def main():
                     f"--- screen ---\n{boot_screen}")
         print("[qemu/win-kernel] Boot chain and driver log OK")
 
+        wait_for_boot_background(qemu)
         qemu.wait_quiet(quiet_for=1.0, timeout=10.0)
 
         cleared = False

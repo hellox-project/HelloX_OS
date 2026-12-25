@@ -245,7 +245,14 @@ align 8
         dd    np_int2e
         dd    np_int2f
 
-        times 79 dd np_inth_tmp
+        ;; Vectors 0x30..0x3F: unused/PIC-compatible placeholders.
+        times 16 dd np_inth_tmp
+        ;; Vectors 0x40..0x42: local APIC timer / IPI / TLB IPI.
+        dd    np_apic_tmr
+        dd    np_apic_ipi
+        dd    np_apic_tlb
+        ;; Vectors 0x43..0x7E (60 entries).
+        times 60 dd np_inth_tmp
 
         dd    gl_syscall
 		dd    gl_reschedule
@@ -1593,6 +1600,43 @@ np_int2f:
     out 0xa0,al
     pop eax
     iret
+
+;;Compact stubs for the local-APIC timer and IPI vectors.  They share the
+;;same register frame layout as the other stubs.  No legacy PIC EOI is sent
+;;here; DispatchInterrupt() acknowledges the local APIC explicitly.
+%macro gl_apic_int_stub 2
+%1:
+    push eax
+    cmp dword [gl_general_int_handler],0x00000000
+    jz %%ll_end
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+    push ebp
+    mov eax,esp
+    push eax
+    mov eax,%2
+    push eax
+    call dword [gl_general_int_handler]
+    pop eax
+    pop eax
+    mov esp,eax
+    pop ebp
+    pop edi
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+%%ll_end:
+    pop eax
+    iret
+%endmacro
+
+gl_apic_int_stub np_apic_tmr, 0x40
+gl_apic_int_stub np_apic_ipi, 0x41
+gl_apic_int_stub np_apic_tlb, 0x42
 
 gl_syscall:                      ;;System service call entry point.
     push eax

@@ -41,6 +41,55 @@ def build_selftest():
     run(["make", "-C", "kernel", "HX_SELFTEST_CFLAGS=-DHX_KERNEL_SELFTEST", f"-j{NPROC}"])
 
 
+def run_selftest_qemu(qemu, out, boot_img, smp_args, tag):
+    debug_log = out / f"debugcon_{tag}.log"
+    qemu_log = out / f"qemu_{tag}.log"
+    cmd = [
+        qemu,
+        "-accel", "tcg",
+        "-m", "128",
+        *smp_args,
+        "-drive", f"file={boot_img},format=raw,if=ide,index=0,media=disk",
+        "-boot", "c",
+        "-display", "none",
+        "-serial", "null",
+        "-no-reboot",
+        "-chardev", f"file,id=st_dbg,path={debug_log}",
+        "-device", "isa-debugcon,iobase=0xe9,chardev=st_dbg",
+        "-device", "isa-debug-exit,iobase=0x501,iosize=0x04",
+    ]
+    timeout = False
+    with open(qemu_log, "wb") as lf:
+        try:
+            proc = subprocess.run(cmd, cwd=ROOT, stdin=subprocess.DEVNULL,
+                                  stdout=lf, stderr=subprocess.STDOUT,
+                                  timeout=60)
+            rc = proc.returncode
+        except subprocess.TimeoutExpired:
+            timeout = True
+            rc = None
+
+    output = debug_log.read_text(errors="replace") if debug_log.exists() else ""
+    print(f"[selftest:{tag}] output:")
+    print(output, end="" if output.endswith("\n") else "\n")
+
+    if timeout:
+        raise HarnessError(f"[{tag}] selftest kernel timed out (no isa-debug-exit)")
+    # isa-debug-exit returns (value << 1) | 1: value 0 -> rc 1, value 1 -> rc 3.
+    if rc != 1:
+        raise HarnessError(
+            f"[{tag}] selftest kernel reported failure (qemu rc={rc}); "
+            f"debugcon output above; qemu log:\n"
+            f"{qemu_log.read_text(errors='replace')[-2000:]}")
+    if "[selftest] PASS" not in output:
+        raise HarnessError(f"[{tag}] selftest PASS marker missing in debugcon output")
+    if "[FAIL]" in output:
+        raise HarnessError(f"[{tag}] selftest output contains [FAIL]")
+    if "[PASS] " not in output:
+        raise HarnessError(f"[{tag}] selftest output contains no [PASS] results")
+    return output
+
+
 def main():
     qemu = require_tool("qemu-system-i386")
     out = ROOT / "tests/out/selftest"
@@ -48,8 +97,6 @@ def main():
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
-    debug_log = out / "debugcon.log"
-    qemu_log = out / "qemu.log"
     boot_img = out / "boot.img"
 
     try:
@@ -59,48 +106,12 @@ def main():
         print("[selftest] Building FAT32 newldr boot disk...")
         make_newldr_boot_disk(boot_img, out)
 
-        print("[selftest] Booting QEMU...")
-        cmd = [
-            qemu,
-            "-accel", "tcg",
-            "-m", "128",
-            "-drive", f"file={boot_img},format=raw,if=ide,index=0,media=disk",
-            "-boot", "c",
-            "-display", "none",
-            "-serial", "null",
-            "-no-reboot",
-            "-chardev", f"file,id=st_dbg,path={debug_log}",
-            "-device", "isa-debugcon,iobase=0xe9,chardev=st_dbg",
-            "-device", "isa-debug-exit,iobase=0x501,iosize=0x04",
-        ]
-        timeout = False
-        with open(qemu_log, "wb") as lf:
-            try:
-                proc = subprocess.run(cmd, cwd=ROOT, stdin=subprocess.DEVNULL,
-                                      stdout=lf, stderr=subprocess.STDOUT,
-                                      timeout=45)
-                rc = proc.returncode
-            except subprocess.TimeoutExpired:
-                timeout = True
-                rc = None
+        print("[selftest] Booting QEMU (1 vCPU)...")
+        run_selftest_qemu(qemu, out, boot_img, [], "up")
 
-        output = debug_log.read_text(errors="replace") if debug_log.exists() else ""
-        print(output, end="" if output.endswith("\n") else "\n")
+        print("[selftest] Booting QEMU (2 vCPU SMP)...")
+        run_selftest_qemu(qemu, out, boot_img, ["-smp", "2"], "smp2")
 
-        if timeout:
-            raise HarnessError("selftest kernel timed out (no isa-debug-exit)")
-        # isa-debug-exit returns (value << 1) | 1: value 0 -> rc 1, value 1 -> rc 3.
-        if rc != 1:
-            raise HarnessError(
-                f"selftest kernel reported failure (qemu rc={rc}); "
-                f"debugcon output above; qemu log:\n"
-                f"{qemu_log.read_text(errors='replace')[-2000:]}")
-        if "[selftest] PASS" not in output:
-            raise HarnessError("selftest PASS marker missing in debugcon output")
-        if "[FAIL]" in output:
-            raise HarnessError("selftest output contains [FAIL]")
-        if "[PASS] " not in output:
-            raise HarnessError("selftest output contains no [PASS] results")
         print("[selftest] PASS")
     finally:
         print("[selftest] Restoring normal kernel build...")

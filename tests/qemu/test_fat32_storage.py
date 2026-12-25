@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import (  # noqa: E402
     HarnessError, QemuMachine, fat32_offset, make_fat32_disk,
     make_newldr_boot_disk, mtools_extract, mtools_list, ROOT,
+    wait_for_boot_background,
 )
 
 HELLO_CONTENT = b"HelloX storage test\r\n"
@@ -63,6 +64,7 @@ def main():
                        "Load driver [AHCI] OK." in t and
                        "HelloX [Version" in t),
             timeout=30.0, desc="kernel boot to shell prompt")
+        wait_for_boot_background(qemu)
         qemu.wait_quiet(quiet_for=1.0, timeout=10.0)
 
         cleared = False

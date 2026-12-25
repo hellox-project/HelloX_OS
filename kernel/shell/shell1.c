@@ -121,6 +121,7 @@ DWORD HlpHandler(__CMD_PARA_OBJ* pCmdParaObj)           //Command 'help' 's hand
 	LPSTR strIoCtrlApp = "    ioctrl       : Start IO control application.";
 	LPSTR strSysDiagApp = "    sysdiag      : System or hardware diag application.";
 	LPSTR strSysInfo = "    sysinfo      : Show hardware system information.";
+	LPSTR strSmpStat = "    smpstat      : Show SMP boot, per-CPU and lock diagnostics.";
 	LPSTR strFsApp = "    fs           : File system operating application.";
 	LPSTR strFdiskApp = "    fdisk        : Hard disk operating application.";
 	LPSTR strUsbVideo = "    usbvideo     : USB video operations.";
@@ -148,6 +149,7 @@ DWORD HlpHandler(__CMD_PARA_OBJ* pCmdParaObj)           //Command 'help' 's hand
 	PrintLine(strIoCtrlApp);
 	PrintLine(strSysDiagApp);
 	PrintLine(strSysInfo);
+	PrintLine(strSmpStat);
 	PrintLine(strFsApp);
 	PrintLine(strUsbVideo);
 	PrintLine(strNetApp);

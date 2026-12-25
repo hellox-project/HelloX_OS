@@ -571,8 +571,11 @@ __REALCODE_BEGIN:
 	;ss and esp must be updated together.
 	mov ss,bx
     mov sp,0xff0
-    call __REINIT_8259_EX         ;Set 8259 to BIOS mode
-    sti ;Enable interrupt.
+    ;; SMP: do NOT reinitialize the shared 8259 PIC to BIOS vector bases
+    ;; (0x08/0x70) here.  Other CPUs remain in protected mode and would
+    ;; receive timer/device interrupts through the wrong IDT gates while
+    ;; this CPU is inside the BIOS.  Run BIOS services with interrupts
+    ;; disabled and keep the protected-mode PIC mapping intact.
     ;OK,can run BIOS code now.
 __BIOS_BEGIN:
     mov bx,ax
@@ -776,18 +779,8 @@ __PM_BEGIN:
     mov ebx,cr0
     or ebx,0x80000000  ;Enable paging.
     mov cr0,ebx
-    mov ebx,np_init8259
-    add ebx,4096
-    push eax           ;np_init8259 will use al so save eax first.
-    call ebx           ;Change 8259's working mode to protect mode.
-    ;Restore the masks which were saved before entering real mode,
-    ;else every IRQ line is unmasked and an IRQ without handler
-    ;may crash the kernel.
-    mov al,[__PIC0_IMR + 4096]
-    out 0x21,al
-    mov al,[__PIC1_IMR + 4096]
-    out 0xa1,al
-    pop eax
+    ;; The 8259 PIC was never switched to BIOS mode in this SMP-safe
+    ;; path, so there is no need to reprogram it or touch its masks.
     sti
     ;Restore registers in protect mode.
     pop ebp

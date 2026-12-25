@@ -24,6 +24,7 @@ TESTS=(
     test_deterministic_boot.py
     test_fault_injection.py
     test_timing_perf.py
+    test_smp.py
 )
 
 for t in "${TESTS[@]}"; do

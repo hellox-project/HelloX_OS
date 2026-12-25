@@ -21,19 +21,35 @@
 
 #include "arch.h"
 #include "pic.h"
+#include <smp.h>
+
+#if defined(__CFG_SYS_SMP)
+static __SPIN_LOCK pic_spin_lock = SPIN_LOCK_INIT_VALUE;
+#define PIC_LOCK(flags)   __ENTER_CRITICAL_SECTION_SMP(pic_spin_lock, flags)
+#define PIC_UNLOCK(flags) __LEAVE_CRITICAL_SECTION_SMP(pic_spin_lock, flags)
+#else
+#define PIC_LOCK(flags)   __DISABLE_LOCAL_INTERRUPT(flags)
+#define PIC_UNLOCK(flags) __RESTORE_LOCAL_INTERRUPT(flags)
+#endif
 
 /* Mask a specified interrupt. */
 void __Set_Interrupt_Mask(unsigned char ucVector)
 {
 	uint16_t port;
 	uint8_t value;
+	unsigned long ulFlags = 0;
 
-	BUG_ON(ucVector < INTERRUPT_VECTOR_BASE);
+	/* Only legacy 8259 PIC vectors 0x20..0x2F are maskable through this path. */
+	if ((ucVector < INTERRUPT_VECTOR_BASE) || (ucVector > 0x2F))
+	{
+		return;
+	}
 	ucVector -= INTERRUPT_VECTOR_BASE;
 	if (!__INTERRUPT_IS_MASKABLE(ucVector))
 	{
 		return;
 	}
+	PIC_LOCK(ulFlags);
 
 	if (ucVector < 8)
 	{
@@ -47,16 +63,21 @@ void __Set_Interrupt_Mask(unsigned char ucVector)
 	/* Combine the corresponding mask with old value. */
 	value = __inb(port) | (1 << ucVector);
 	__outb(value, port);
+	PIC_UNLOCK(ulFlags);
 }
 
 /* Unmask a specified interrupt. */
 void __Clear_Interrupt_Mask(unsigned char ucVector)
 {
-#if 1
 	uint16_t port;
 	uint8_t value;
+	unsigned long ulFlags = 0;
 
-	BUG_ON(ucVector < INTERRUPT_VECTOR_BASE);
+	/* Ignore non-PIC vectors (local APIC timer/IPI, soft vectors, etc.). */
+	if ((ucVector < INTERRUPT_VECTOR_BASE) || (ucVector > 0x2F))
+	{
+		return;
+	}
 	ucVector -= INTERRUPT_VECTOR_BASE;
 	if (!__INTERRUPT_IS_MASKABLE(ucVector))
 	{
@@ -72,10 +93,11 @@ void __Clear_Interrupt_Mask(unsigned char ucVector)
 		port = PIC2_DATA;
 		ucVector -= 8;
 	}
+	PIC_LOCK(ulFlags);
 	/* Clear the corresponding mask from the old value. */
 	value = __inb(port) & ~(1 << ucVector);
 	__outb(value, port);
-#endif
+	PIC_UNLOCK(ulFlags);
 }
 
 /*

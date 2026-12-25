@@ -29,6 +29,7 @@
 #include "sysd_s.h"
 #include "extcmd.h"
 #include "debug.h"
+#include "smp_diag.h"
 
 #ifdef HX_KERNEL_SELFTEST
 #include "selftest.h"
@@ -75,6 +76,7 @@ static DWORD TimeHandler(__CMD_PARA_OBJ* pCmdParaObj);
 static DWORD IoCtrlApp(__CMD_PARA_OBJ* pCmdParaObj);
 static DWORD SysDiagApp(__CMD_PARA_OBJ* pCmdParaObj);
 static DWORD SysInfoHandler(__CMD_PARA_OBJ* pCmdParaObj);
+static DWORD SmpStatHandler(__CMD_PARA_OBJ* pCmdParaObj);
 #ifdef __CFG_APP_JVM
 static DWORD JvmHandler(__CMD_PARA_OBJ* pCmdParaObj);
 #endif
@@ -98,6 +100,7 @@ __CMD_OBJ  CmdObj[] = {
 	{"ioctrl"   ,    IoCtrlApp},
 	{"sysdiag"  ,    SysDiagApp},
 	{"sysinfo"  ,    SysInfoHandler},
+	{"smpstat"  ,    SmpStatHandler},
 	{"loadapp"  ,    LoadappHandler},
 #ifdef __CFG_APP_TELNET
 	{"telnet"   ,    TelnetHandler},
@@ -191,6 +194,17 @@ static DWORD SysInfoHandler(__CMD_PARA_OBJ* pCmdParaObj)
 {
 #ifdef __I386__
 	ShowSysInfo();
+#endif
+	return SHELL_CMD_PARSER_SUCCESS;
+}
+
+/* Handler of smpstat command. */
+static DWORD SmpStatHandler(__CMD_PARA_OBJ* pCmdParaObj)
+{
+#if HX_SMP_DIAG
+	SmpDiagShow();
+#else
+	PrintLine("SMP diagnostics are not enabled in this build.");
 #endif
 	return SHELL_CMD_PARSER_SUCCESS;
 }

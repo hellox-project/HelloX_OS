@@ -24,6 +24,7 @@
 
 #include "idebase.h"
 #include "bios.h"
+#include <smp.h>
 
 #if 0
 BOOL ReadHDSector(LPVOID lpBuffer,
@@ -99,282 +100,324 @@ BOOL ReadHDSector(LPVOID lpBuffer,
 }
 #endif
 
-//Several low level routines to test specified flags in hard disk driver registers.
-static BOOL WaitForRdy(WORD wPort,DWORD dwMillionSecond)
-{
-	BYTE Status;
-	BOOL bResult = FALSE;
-	int cnt = 65536;
+/*
+ * Direct programmed-I/O (PIO) sector access for the primary IDE
+ * controller (ports 0x1F0..0x1F7 and control 0x3F6).
+ *
+ * The old implementation routed every read/write through a real-mode
+ * BIOS service.  That is unsafe under SMP: the BIOS switch reinitializes
+ * the shared 8259 PIC to the real-mode vector base (0x08/0x70), disables
+ * paging and enables interrupts on the calling CPU.  Any other CPU that
+ * takes a timer or device interrupt during that window receives a
+ * hardware interrupt at vector 0x08 (double-fault gate) or 0x70 and
+ * corrupts its context.  Keep disk I/O entirely in protected mode and
+ * serialise access to the single IDE channel with a spin lock.
+ */
+#define IDE_SECTOR_SIZE       512U
+#define IDE_MAX_CHUNK_SECTORS 128U
+#define IDE_LBA28_LIMIT       (1U << 28)
+#define IDE_POLL_TIMEOUT      10000000U
 
-	while(TRUE)
+#define IDE_STATUS_BSY        0x80
+#define IDE_STATUS_DRDY       0x40
+#define IDE_STATUS_DF         0x20
+#define IDE_STATUS_DRQ        0x08
+#define IDE_STATUS_ERR        0x01
+
+#define IDE_CMD_READ_SECTORS  0x20
+#define IDE_CMD_WRITE_SECTORS 0x30
+#define IDE_CMD_CACHE_FLUSH   0xE7
+
+#if defined(__CFG_SYS_SMP)
+static __SPIN_LOCK ide_spin_lock = SPIN_LOCK_INIT_VALUE;
+#define IDE_LOCK(flags)   __ENTER_CRITICAL_SECTION_SMP(ide_spin_lock, flags)
+#define IDE_UNLOCK(flags) __LEAVE_CRITICAL_SECTION_SMP(ide_spin_lock, flags)
+#else
+#define IDE_LOCK(flags)   __DISABLE_LOCAL_INTERRUPT(flags)
+#define IDE_UNLOCK(flags) __RESTORE_LOCAL_INTERRUPT(flags)
+#endif
+
+/* Four reads of the alternate status register give the required 400ns delay. */
+static void IdeSelectDelay(void)
+{
+	int i;
+	for (i = 0; i < 4; i++)
 	{
-		Status = __inb(wPort);
-		if(DRIVER_READY(Status))
-		{
-			bResult = TRUE;
-			break;
-		}
-		cnt --;
-		if(0 == cnt)
-		{
-			break;
-		}
+		(void)__inb(IDE_CTRL0_PORT_CTRL);
 	}
-	return TRUE;
 }
 
-static BOOL WaitForBsy(WORD wPort,DWORD dwMillionSecond)
+static BOOL IdeWaitNotBusy(void)
 {
-	BYTE Status;
-	int cnt = 65536;
-	BOOL bResult = FALSE;
-	
-	while(TRUE)
-	{
-		Status = __inb(wPort);  //Read status register.
-		if(CONTROLLER_READY(Status))
-		{
-			bResult = TRUE;
-			break;
-		}
-		cnt --;
-		if(0 == cnt)
-		{
-			break;
-		}
-	}
-	return bResult;
-}
+	DWORD loop = IDE_POLL_TIMEOUT;
+	BYTE status = 0;
 
-static BOOL WaitForDrq(WORD wPort,DWORD dwMillionSecond)
-{
-	BYTE Status = 0;
-	BOOL bResult = FALSE;
-	int cnt = 65536;
-
-	while(TRUE)
+	while (loop--)
 	{
-		Status = __inb(wPort);
-		if(Status & 8)
+		status = __inb(IDE_CTRL0_PORT_STATUS);
+		if (0xFF == status)
 		{
-			bResult = TRUE;
-			break;
+			/* Floating bus: no controller/device present. */
+			return FALSE;
 		}
-		cnt --;
-		if(0 == cnt)
+		if (0 == (status & IDE_STATUS_BSY))
 		{
-			break;
+			return TRUE;
 		}
-	}
-	return bResult;
-}
-
-static BOOL CmdSucc(WORD wPort)
-{
-	BYTE status = __inb(wPort);
-	if(COMMAND_SUCC(status))
-	{
-		return TRUE;
 	}
 	return FALSE;
 }
 
-/* 
+static BOOL IdeWaitDataRequest(void)
+{
+	DWORD loop = IDE_POLL_TIMEOUT;
+	BYTE status = 0;
+
+	while (loop--)
+	{
+		status = __inb(IDE_CTRL0_PORT_STATUS);
+		if (0xFF == status)
+		{
+			return FALSE;
+		}
+		if (status & (IDE_STATUS_ERR | IDE_STATUS_DF))
+		{
+			return FALSE;
+		}
+		if ((0 == (status & IDE_STATUS_BSY)) && (status & IDE_STATUS_DRQ))
+		{
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+static BOOL IdeCheckStatus(void)
+{
+	BYTE status = __inb(IDE_CTRL0_PORT_STATUS);
+	if (status & (IDE_STATUS_ERR | IDE_STATUS_DF))
+	{
+		return FALSE;
+	}
+	return (0 == (status & IDE_STATUS_BSY)) ? TRUE : FALSE;
+}
+
+static BOOL IdeIssueCommand(int nHdNum, DWORD lba, BYTE sectors, BYTE command)
+{
+	if (!IdeWaitNotBusy())
+	{
+		return FALSE;
+	}
+	/* LBA28 mode, master/slave selection, top 4 LBA bits in drive/head. */
+	__outb((BYTE)(0xE0 | ((nHdNum & 1) << 4) | ((lba >> 24) & 0x0F)),
+		IDE_CTRL0_PORT_HEADER);
+	IdeSelectDelay();
+	if (!IdeWaitNotBusy())
+	{
+		return FALSE;
+	}
+	__outb(sectors, IDE_CTRL0_PORT_SECTORNUM);
+	__outb((BYTE)(lba & 0xFF), IDE_CTRL0_PORT_STARTSECTOR);
+	__outb((BYTE)((lba >> 8) & 0xFF), IDE_CTRL0_PORT_CYLINDLO);
+	__outb((BYTE)((lba >> 16) & 0xFF), IDE_CTRL0_PORT_CYLINDHI);
+	__outb(command, IDE_CTRL0_PORT_CMD);
+	return TRUE;
+}
+
+static BOOL IdeReadChunk(int nHdNum, DWORD lba, DWORD sectors, BYTE* buffer)
+{
+	DWORD i;
+
+	if (!IdeIssueCommand(nHdNum, lba, (BYTE)sectors, IDE_CMD_READ_SECTORS))
+	{
+		return FALSE;
+	}
+	for (i = 0; i < sectors; i++)
+	{
+		if (!IdeWaitDataRequest())
+		{
+			return FALSE;
+		}
+		__inws(buffer + (i * IDE_SECTOR_SIZE), IDE_SECTOR_SIZE,
+			IDE_CTRL0_PORT_DATA);
+	}
+	if (!IdeWaitNotBusy())
+	{
+		return FALSE;
+	}
+	return IdeCheckStatus();
+}
+
+static BOOL IdeWriteChunk(int nHdNum, DWORD lba, DWORD sectors, BYTE* buffer)
+{
+	DWORD i;
+
+	if (!IdeIssueCommand(nHdNum, lba, (BYTE)sectors, IDE_CMD_WRITE_SECTORS))
+	{
+		return FALSE;
+	}
+	for (i = 0; i < sectors; i++)
+	{
+		if (!IdeWaitDataRequest())
+		{
+			return FALSE;
+		}
+		__outws(buffer + (i * IDE_SECTOR_SIZE), IDE_SECTOR_SIZE,
+			IDE_CTRL0_PORT_DATA);
+	}
+	if (!IdeWaitNotBusy())
+	{
+		return FALSE;
+	}
+	return IdeCheckStatus();
+}
+
+/*
  * Read one or several sector(s) from a specified hard disk.
- * Please make sure the pBuffer is long enough to contain the 
+ * Please make sure the pBuffer is long enough to contain the
  * sectors to read.
  */
-BOOL ReadSector(int nHdNum,DWORD dwStartSector,DWORD dwSectorNum,BYTE* pBuffer)
+BOOL ReadSector(int nHdNum, DWORD dwStartSector, DWORD dwSectorNum, BYTE* pBuffer)
 {
-	//BYTE        DrvHdr  = (BYTE)IDE_DRV0_LBA;
-	//BYTE        LbaLow;
-	//BYTE        LbaMid;
-	//BYTE        LbaHigh;
-	//UCHAR       tmp;
-	//CHAR        Buffer[64];  //For debug.
-	//BOOL        bResult = FALSE;
+	BOOL bResult = TRUE;
+	DWORD done = 0;
+	unsigned long flags = 0;
 
-#ifdef __I386__
-	/* Just use BIOS service to complete the sector reading. */
-	return BIOSReadSector(nHdNum,dwStartSector,dwSectorNum,pBuffer);
-#else
-	return FALSE;
-#endif
-
-#if 0
-	if((nHdNum > 1) || (NULL == pBuffer) || (0 == dwSectorNum))
+	if ((nHdNum < 0) || (nHdNum > 1) || (NULL == pBuffer) || (0 == dwSectorNum))
 	{
 		return FALSE;
 	}
-	//Form the access mode and driver.
-	if(1 == nHdNum)
+	if ((dwStartSector >= IDE_LBA28_LIMIT) ||
+		(dwSectorNum > (IDE_LBA28_LIMIT - dwStartSector)))
 	{
-		DrvHdr = (BYTE)IDE_DRV1_LBA;
+		return FALSE;
 	}
-	tmp = (UCHAR)(dwStartSector >> 24);  //Get the high byte.
-	tmp &= 0x0F;                         //Only keep the last 4 bits.
-	DrvHdr += tmp;                       //Driver and access mode(LBA).
-	tmp = (UCHAR)dwStartSector;
-	LbaLow = tmp;
-	tmp = (UCHAR)(dwStartSector >> 8);
-	LbaMid = tmp;
-	tmp = (UCHAR)(dwStartSector >> 16);
-	LbaHigh = tmp;
-	tmp = (UCHAR)dwSectorNum;
-	//Issue the read sector command.
-	WaitForBsy(IDE_CTRL0_PORT_STATUS,0);
-	//WaitForRdy(IDE_CTRL0_PORT_STATUS,0);
-	//WriteByteToPort(0x4b,IDE_CTRL0_PORT_PRECOMP);
-	__outb(0x4B,IDE_CTRL0_PORT_PRECOMP);
-	//WriteByteToPort(0x01,IDE_CTRL0_PORT_SECTORNUM);
-	__outb(tmp,IDE_CTRL0_PORT_SECTORNUM);
-	//WriteByteToPort(byStartSector,IDE_CTRL0_PORT_STARTSECTOR);
-	__outb(LbaLow,IDE_CTRL0_PORT_STARTSECTOR);
-	//WriteByteToPort(byCylinderLo,IDE_CTRL0_PORT_CYLINDLO);
-	__outb(LbaMid,IDE_CTRL0_PORT_CYLINDLO);
-	//WriteByteToPort(byCylinderHi,IDE_CTRL0_PORT_CYLINDHI);
-	__outb(LbaHigh,IDE_CTRL0_PORT_CYLINDHI);
-	//WriteByteToPort(byDrvHdr,IDE_CTRL0_PORT_HEADER);
-	__outb(DrvHdr,IDE_CTRL0_PORT_HEADER);
-	//WaitForBsy(IDE_CTRL0_PORT_STATUS,0);
-	WaitForRdy(IDE_CTRL0_PORT_STATUS,0);
-	//WriteByteToPort(IDE_CMD_READ,IDE_CTRL0_PORT_CMD);
-	__outb(IDE_CMD_READ,IDE_CTRL0_PORT_CMD);
-	//Wait for completion.
-	//WaitForBsy(IDE_CTRL0_PORT_STATUS,0);
-	WaitForDrq(IDE_CTRL0_PORT_STATUS,0);
-	//WaitForRdy(IDE_CTRL0_PORT_STATUS,0);
-	//Read data from port.
-	__inws(pBuffer,tmp * 512,IDE_CTRL0_PORT_DATA);
-	//WaitForBsy(IDE_CTRL0_PORT_STATUS,0);
-	//WaitForRdy(IDE_CTRL0_PORT_STATUS,0);
-	//Appended by Garry in 2011.05.30
-	if(CmdSucc(IDE_CTRL0_PORT_STATUS))
+
+	IDE_LOCK(flags);
+	while (done < dwSectorNum)
 	{
-		return TRUE;
+		DWORD chunk = dwSectorNum - done;
+		if (chunk > IDE_MAX_CHUNK_SECTORS)
+		{
+			chunk = IDE_MAX_CHUNK_SECTORS;
+		}
+		if (!IdeReadChunk(nHdNum, dwStartSector + done, chunk,
+			pBuffer + (done * IDE_SECTOR_SIZE)))
+		{
+			bResult = FALSE;
+			break;
+		}
+		done += chunk;
 	}
-	tmp = __inb(0x1f2);
-	sprintf(Buffer,"The error number is : %d",tmp);
-	PrintLine(Buffer);
-	return FALSE;
-#endif
+	IDE_UNLOCK(flags);
+	return bResult;
 }
 
-/* 
+/*
  * Write one or several sector(s) to a specified hard disk.
- * Please make sure the pBuffer is long enough to contain the 
+ * Please make sure the pBuffer is long enough to contain the
  * sectors to write.
  */
-BOOL WriteSector(int nHdNum,DWORD dwStartSector,DWORD dwSectorNum,BYTE* pBuffer)
+BOOL WriteSector(int nHdNum, DWORD dwStartSector, DWORD dwSectorNum, BYTE* pBuffer)
 {
-#ifdef __I386__
-	/* Just to call BIOS service to write. */
-	return BIOSWriteSector(nHdNum,dwStartSector,dwSectorNum,pBuffer);
-#else
-	return FALSE;
-#endif
+	BOOL bResult = TRUE;
+	DWORD done = 0;
+	unsigned long flags = 0;
 
-#if 0
-	BYTE        DrvHdr  = (BYTE)IDE_DRV0_LBA;
-	BYTE        LbaLow;
-	BYTE        LbaMid;
-	BYTE        LbaHigh;
-	UCHAR       tmp;
-	
-	if((nHdNum > 1) || (NULL == pBuffer) || (0 == dwSectorNum))
+	if ((nHdNum < 0) || (nHdNum > 1) || (NULL == pBuffer) || (0 == dwSectorNum))
 	{
 		return FALSE;
 	}
-	//Form the access mode and driver.
-	if(1 == nHdNum)
+	if ((dwStartSector >= IDE_LBA28_LIMIT) ||
+		(dwSectorNum > (IDE_LBA28_LIMIT - dwStartSector)))
 	{
-		DrvHdr = (BYTE)IDE_DRV1_LBA;
+		return FALSE;
 	}
-	tmp = (UCHAR)(dwStartSector >> 24);  //Get the high byte.
-	tmp &= 0x0F;                         //Only keep the last 4 bits.
-	DrvHdr += tmp;                       //Driver and access mode(LBA).
-	tmp = (UCHAR)dwStartSector;
-	LbaLow = tmp;
-	tmp = (UCHAR)(dwStartSector >> 8);
-	LbaMid = tmp;
-	tmp = (UCHAR)(dwStartSector >> 16);
-	LbaHigh = tmp;
-	tmp = (UCHAR)dwSectorNum;
-	//Issue the read sector command.
-	WaitForBsy(IDE_CTRL0_PORT_STATUS,0);
-	WaitForRdy(IDE_CTRL0_PORT_STATUS,0);
-	//WriteByteToPort(0x4b,IDE_CTRL0_PORT_PRECOMP);
-	__outb(0x4B,IDE_CTRL0_PORT_PRECOMP);
-	//WriteByteToPort(0x01,IDE_CTRL0_PORT_SECTORNUM);
-	__outb(tmp,IDE_CTRL0_PORT_SECTORNUM);
-	//WriteByteToPort(byStartSector,IDE_CTRL0_PORT_STARTSECTOR);
-	__outb(LbaLow,IDE_CTRL0_PORT_STARTSECTOR);
-	//WriteByteToPort(byCylinderLo,IDE_CTRL0_PORT_CYLINDLO);
-	__outb(LbaMid,IDE_CTRL0_PORT_CYLINDLO);
-	//WriteByteToPort(byCylinderHi,IDE_CTRL0_PORT_CYLINDHI);
-	__outb(LbaHigh,IDE_CTRL0_PORT_CYLINDHI);
-	//WriteByteToPort(byDrvHdr,IDE_CTRL0_PORT_HEADER);
-	__outb(DrvHdr,IDE_CTRL0_PORT_HEADER);
-	//WriteByteToPort(IDE_CMD_READ,IDE_CTRL0_PORT_CMD);
-	__outb(IDE_CMD_WRITE,IDE_CTRL0_PORT_CMD);
-	//Write data from port.
-	WaitForBsy(IDE_CTRL0_PORT_STATUS,0);
-	WaitForRdy(IDE_CTRL0_PORT_STATUS,0);    //Should wait the driver to ready,an complicated problem has been caused
-	                                        //by this issue(did not wait before).
-	__outws(pBuffer,tmp * 512,IDE_CTRL0_PORT_DATA);
-	//Wait for completion.
-	WaitForBsy(IDE_CTRL0_PORT_STATUS,0);
-	WaitForRdy(IDE_CTRL0_PORT_STATUS,0);
-	return TRUE;
-#endif
+
+	IDE_LOCK(flags);
+	while (done < dwSectorNum)
+	{
+		DWORD chunk = dwSectorNum - done;
+		if (chunk > IDE_MAX_CHUNK_SECTORS)
+		{
+			chunk = IDE_MAX_CHUNK_SECTORS;
+		}
+		if (!IdeWriteChunk(nHdNum, dwStartSector + done, chunk,
+			pBuffer + (done * IDE_SECTOR_SIZE)))
+		{
+			bResult = FALSE;
+			break;
+		}
+		done += chunk;
+	}
+	if (bResult)
+	{
+		/* Flush the device write cache so host-side checks see the data. */
+		if (IdeWaitNotBusy())
+		{
+			__outb(IDE_CMD_CACHE_FLUSH, IDE_CTRL0_PORT_CMD);
+			(void)IdeWaitNotBusy();
+		}
+	}
+	IDE_UNLOCK(flags);
+	return bResult;
 }
 
-/* 
+/*
  * Issue the IDENTIFY command and return the result.
  * pBuffer will contain the content returned by IDENTIFY command.
  */
-BOOL Identify(int nHdNum,BYTE* pBuffer)
+BOOL Identify(int nHdNum, BYTE* pBuffer)
 {
-	BYTE DeviceReg = 0x0;  //Device select register.
-	BYTE Status    = 0;  //Status register.
+	BOOL bResult = FALSE;
+	unsigned long flags = 0;
 
-	if(nHdNum >= 2)  //Not supported yet.
+	if ((nHdNum < 0) || (nHdNum > 1) || (NULL == pBuffer))
 	{
 		return FALSE;
 	}
-	if(nHdNum == 1)
+	IDE_LOCK(flags);
+	if (!IdeWaitNotBusy())
 	{
-		DeviceReg += 16;  //Select the second hard disk.
+		IDE_UNLOCK(flags);
+		return FALSE;
 	}
-	//Issue the IDENTIFY DEVICE command.
-	WaitForBsy(IDE_CTRL0_PORT_STATUS,0);  //Wait for controller to free.
-	WaitForRdy(IDE_CTRL0_PORT_STATUS,0);
-	__outb(DeviceReg,IDE_CTRL0_PORT_HEADER);
-	//WaitForRdy(IDE_CTRL0_PORT_STATUS,0);
-	__outb(IDE_CMD_IDENTIFY,IDE_CTRL0_PORT_CMD);
-	//Wait for command completion.
-	//WaitForBsy(IDE_CTRL0_PORT_STATUS,0);
-	//WaitForRdy(IDE_CTRL0_PORT_STATUS,0);  //-- DEBUG --
-	WaitForDrq(IDE_CTRL0_PORT_STATUS,0);
-	__inws(pBuffer,512,IDE_CTRL0_PORT_DATA);
-	if(CmdSucc(IDE_CTRL0_PORT_STATUS))
+	__outb((BYTE)(0xE0 | ((nHdNum & 1) << 4)), IDE_CTRL0_PORT_HEADER);
+	IdeSelectDelay();
+	if (!IdeWaitNotBusy())
 	{
-		return TRUE;
+		goto __TERMINAL;
 	}
-	return FALSE;
+	__outb(0, IDE_CTRL0_PORT_SECTORNUM);
+	__outb(0, IDE_CTRL0_PORT_STARTSECTOR);
+	__outb(0, IDE_CTRL0_PORT_CYLINDLO);
+	__outb(0, IDE_CTRL0_PORT_CYLINDHI);
+	__outb(IDE_CMD_IDENTIFY, IDE_CTRL0_PORT_CMD);
+	if (!IdeWaitDataRequest())
+	{
+		goto __TERMINAL;
+	}
+	__inws(pBuffer, IDE_SECTOR_SIZE, IDE_CTRL0_PORT_DATA);
+	if (!IdeWaitNotBusy())
+	{
+		goto __TERMINAL;
+	}
+	bResult = IdeCheckStatus();
+
+__TERMINAL:
+	IDE_UNLOCK(flags);
+	return bResult;
 }
 
-/* 
+/*
  * Initialization routine for IDE controller 0.
- * In current implementation,this routine only disabled the interrupt of 
- * IDE controller,so only polling scheme is used now.
+ * The interrupt line stays disabled (nIEN=1); all transfers use PIO
+ * polling so no IDE IRQ is required in UP or SMP mode.
  */
 BOOL IdeInitialize()
 {
-	WaitForBsy(IDE_CTRL0_PORT_STATUS,0);
-	WaitForRdy(IDE_CTRL0_PORT_STATUS,0);
-	__outb(0x0E,IDE_CTRL0_PORT_CTRL);    //Reset controller,disable interrupt.
-	WaitForBsy(IDE_CTRL0_PORT_STATUS,0);
-	WaitForRdy(IDE_CTRL0_PORT_STATUS,0);
+	__outb(0x02, IDE_CTRL0_PORT_CTRL);
+	IdeSelectDelay();
+	(void)IdeWaitNotBusy();
 	return TRUE;
 }

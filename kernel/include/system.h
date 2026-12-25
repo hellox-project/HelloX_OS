@@ -112,7 +112,12 @@ BOOL TimerUninitialize(__COMMON_OBJECT* lpThis);
 //In some platform,only exception exists,so we must adjust the target platform
 //to adjust these 2 macros.
 #if defined(__I386__)
-#define IS_INTERRUPT(vector) (((vector) <= 0x2F) && ((vector) >= 0x20))
+/* Legacy PIC vectors andAPIC local timer/IPI vectors. */
+#define INTERRUPT_VECTOR_APIC_BASE 0x40
+#define INTERRUPT_VECTOR_APIC_END  0x42
+#define IS_INTERRUPT(vector) \
+	(((((vector) <= 0x2F) && ((vector) >= 0x20))) || \
+	 ((((vector) >= INTERRUPT_VECTOR_APIC_BASE) && ((vector) <= INTERRUPT_VECTOR_APIC_END))))
 #define IS_EXCEPTION(vector) (!IS_INTERRUPT(vector))
 #elif defined(__STM32__)
 #define IS_INTERRUPT(vecotr) (TRUE)  //Treat anything as interrupt.

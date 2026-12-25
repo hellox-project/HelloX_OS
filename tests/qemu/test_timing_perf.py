@@ -14,7 +14,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from harness import HarnessError, QemuMachine, make_newldr_boot_disk, ROOT  # noqa: E402
+from harness import (  # noqa: E402
+    HarnessError, QemuMachine, make_newldr_boot_disk, ROOT,
+    wait_for_boot_background,
+)
 
 BOOT_RUNS = 3
 SLEEP_SECONDS = 2.0
@@ -26,11 +29,11 @@ def boot_once(out, index):
     boot_img, _ = make_newldr_boot_disk(run_dir / "boot.img", run_dir)
     qemu = QemuMachine(boot_img, data_img=None, workdir=run_dir)
     try:
-        t0 = time.time()
+        t0 = time.monotonic()
         qemu.wait_for(
             lambda t: "[hellox-cli]" in t and "HelloX [Version" in t,
             timeout=30.0, desc=f"boot run {index}")
-        dt = time.time() - t0
+        dt = time.monotonic() - t0
 
         if index != BOOT_RUNS:
             qemu.close()
@@ -38,6 +41,7 @@ def boot_once(out, index):
             boot_img.unlink(missing_ok=True)
             return dt, None
 
+        wait_for_boot_background(qemu)
         qemu.wait_quiet(quiet_for=1.0, timeout=8.0)
         cleared = False
         for _ in range(3):

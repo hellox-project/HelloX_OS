@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import (  # noqa: E402
     HarnessError, QemuMachine, fat32_offset, make_newldr_boot_disk,
-    mtools_extract, mtools_list, ROOT,
+    mtools_extract, mtools_list, ROOT, wait_for_boot_background,
 )
 
 REQUIRED_BOOT = [
@@ -64,6 +64,7 @@ def main():
                                    f"--- screen ---\n{boot_screen}")
         print("[qemu/newldr] Boot chain and driver log OK")
 
+        wait_for_boot_background(qemu)
         qemu.wait_quiet(quiet_for=1.0, timeout=10.0)
 
         cleared = False

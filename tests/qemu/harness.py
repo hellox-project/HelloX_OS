@@ -310,6 +310,23 @@ def mtools_extract(image, offset, mpath, dest):
     return Path(dest)
 
 
+def wait_for_boot_background(qemu, timeout=6.0):
+    """Wait for the delayed PPPoE startup config probe output if present.
+
+    oemgr.c sleeps 1s before probing C:\\SYSCFG\\PPPOE.CFG and prints a
+    failure line when it is missing.  If that background print lands while
+    the shell is reading keyboard input it can shift the console cursor and
+    corrupt the command line.  Wait for the probe before clearing the screen
+    and issuing commands.
+    """
+    try:
+        qemu.wait_for_history(
+            lambda h: "[GetSavedConfig]" in h,
+            timeout=timeout, desc="background PPPoE config probe")
+    except HarnessError:
+        pass
+
+
 class QemuMachine:
     def __init__(self, boot_img, data_img=None, workdir=None,
                  mem_mb=128, accel="tcg", boot_timeout=30.0, extra_args=None):
