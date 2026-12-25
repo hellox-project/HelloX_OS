@@ -61,7 +61,7 @@ static cJSON* cfg_dhcpsrv_array = NULL;
 BOOL LoadNetworkConfig()
 {
 	BOOL bResult = FALSE;
-	unsigned int file_sz = 0, file_read = 0;
+	DWORD file_sz = 0, file_read = 0;
 	char* file_buff = NULL;
 	int error_code = 0;
 

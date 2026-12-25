@@ -21,6 +21,9 @@ TESTS=(
     test_no_disk_boot.py
     test_usb_device.py
     test_network_stack.py
+    test_deterministic_boot.py
+    test_fault_injection.py
+    test_timing_perf.py
 )
 
 for t in "${TESTS[@]}"; do

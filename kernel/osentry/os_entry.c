@@ -678,6 +678,17 @@ __TERMINAL:
 * System object,named bspInitialized,is set to 1 after the first time's call,so when this
 * flag is 1,AP processor's initialization code will be invoked.
 */
+#ifdef __GCC__
+/*
+ * BSS clearing must run once on the BSP only. APs enter __OS_Entry
+ * through the same load address; if they zero BSS again they wipe
+ * System.bspInitialized and other live kernel state. Keep this flag
+ * in .data so the BSS zero loop does not clear it.
+ */
+static volatile unsigned int __gcc_bsp_bss_cleared
+	__attribute__((section(".data"))) = 0;
+#endif
+
 void __OS_Entry()
 {
 #ifdef __GCC__
@@ -687,6 +698,7 @@ void __OS_Entry()
 	 * the loader can not initialize it.All uninitialized global
 	 * variables reside between __bss_start and _end.
 	 */
+	if (!__gcc_bsp_bss_cleared)
 	{
 		extern unsigned char __bss_start[];
 		extern unsigned char _end[];
@@ -695,6 +707,7 @@ void __OS_Entry()
 		{
 			*lpBss ++ = 0;
 		}
+		__gcc_bsp_bss_cleared = 1;
 	}
 #endif
 #if defined(__CFG_SYS_SMP)
